@@ -208,10 +208,12 @@ export function Dashboard({ demoNonce }: DashboardProps) {
               <Group justify="space-between" align="center" mb="xs" wrap="wrap" gap="xs">
                 <div>
                   <Text fw={700} size="sm">
-                    {holding.name}（{holding.code}）· 45 日轨迹与个人风控线
+                    {holding.name}（{holding.code}）· 45 日走势{isResearchMode ? '与支撑压力' : '与个人风控线'}
                   </Text>
                   <Text size="11px" c="dimmed">
-                    图表已直接标出你的成本线（金虚线）与硬止损红线（红点线）
+                    {isResearchMode
+                      ? '图表已标注 20 日压力线（金虚线）与 20 日支撑线（青点线）'
+                      : '图表已标注你的成本线（金虚线）与硬止损红线（红点线）'}
                   </Text>
                 </div>
                 <Badge color="gold" variant="light" size="xs">
@@ -250,11 +252,11 @@ export function Dashboard({ demoNonce }: DashboardProps) {
             {/* 0-Token 时序同形态回测卡片（直击 Agent A 组「时序推演 25%」） */}
             <Paper className="ic-panel" p="md">
               <Group justify="space-between" mb="xs">
-                <Text fw={700} size="sm">0-Token 历史同形态时序推演</Text>
+                <Text fw={700} size="sm">历史同形态时序回测</Text>
                 <Badge color="cyan" variant="light" size="xs">{analog.regimeLabel}</Badge>
               </Group>
               <Text size="xs" c="dimmed" mb="sm">
-                在历史序列中检索到 <strong style={{ color: '#fce2a6' }}>{analog.sampleCount}</strong> 个同趋势/动量窗口样本，纯代码零 Token 统计后续表现：
+                历史序列中匹配到 <strong style={{ color: '#fce2a6' }}>{analog.sampleCount}</strong> 个相似走势窗口，统计后续表现：
               </Text>
               <Grid gap="xs">
                 <Grid.Col span={6}>

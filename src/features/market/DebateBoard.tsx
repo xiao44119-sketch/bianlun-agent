@@ -100,7 +100,7 @@ function computeLiveBullScore(
     bullPct: clamped,
     label:
       steps.length === 0
-        ? '等待敲槌开庭（已基于 0-Token 量化预估基准）'
+        ? '等待敲槌开庭（已基于量化指标预估基准）'
         : clamped >= 58
           ? '辩论进行中 · 多头暂占上风'
           : clamped <= 44
@@ -235,7 +235,7 @@ export function DebateBoard({
               value={mode}
               onChange={(v) => setMode(v as 'committee5' | 'legacy12')}
               data={[
-                { value: 'committee5', label: '5步高密度 (省58%)' },
+                { value: 'committee5', label: '5步精简' },
                 { value: 'legacy12', label: '12步全员' },
               ]}
             />

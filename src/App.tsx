@@ -29,8 +29,8 @@ import { handleOAuthCallback, isMockMode } from './lib/tokendance'
 import { soundFx } from './lib/soundFx'
 import { useTokenWallet } from './lib/useTokenWallet'
 
-const PaperLibrary = lazy(() =>
-  import('./features/papers/PaperLibrary').then((m) => ({ default: m.PaperLibrary })),
+const ReproExperiment = lazy(() =>
+  import('./features/papers/ReproExperiment').then((m) => ({ default: m.ReproExperiment })),
 )
 const TopicDebate = lazy(() =>
   import('./features/market/TopicDebate').then((m) => ({ default: m.TopicDebate })),
@@ -38,7 +38,7 @@ const TopicDebate = lazy(() =>
 
 export function App() {
   const [view, setView] = useState<'warroom' | 'lab'>('warroom')
-  const [labTab, setLabTab] = useState<'topic' | 'papers'>('topic')
+  const [labTab, setLabTab] = useState<'topic' | 'repro'>('topic')
   const [brandOpen, setBrandOpen] = useState(false)
   const [walletOpen, setWalletOpen] = useState(false)
   const [demoNonce, setDemoNonce] = useState(0)
@@ -125,7 +125,7 @@ export function App() {
                 onClick={() => setView('lab')}
                 visibleFrom="xs"
               >
-                实验室附录
+                专题与压测
               </Button>
               <Button
                 size="xs"
@@ -191,7 +191,7 @@ export function App() {
                     <div style={{ maxWidth: 740, minWidth: 0 }}>
                       <div className="hero-kicker">
                         <Scale size={13} />
-                        <span>PRIVATE 5-SECOND INVESTMENT COMMITTEE · 省 ~58% TOKEN</span>
+                        <span>BIANLUN IC · PRIVATE INVESTMENT COMMITTEE</span>
                       </div>
                       <Title
                         id="hero-title"
@@ -206,17 +206,17 @@ export function App() {
                         你的 5 秒私人投委会：问任何股票指数或传持仓，让多空当庭交锋
                       </Title>
                       <Text size="sm" c="gray.3" mt="xs" style={{ lineHeight: 1.65 }}>
-                        灵感源自青岛胶东「黄联」辩论赛制——<strong style={{ color: '#fce2a6' }}>0-Token 纯代码先做时序形态回测与凯利仓位红线预检</strong>，再由多头进攻手与空头拆台手并行亮底牌、1 轮直撞核心分歧、首席风控官握一票否决权踩刹车，最终落槌输出「明日开盘可直接照做的行动卡」。
+                        输入标的或真实持仓——先算出波动率、支撑压力与凯利仓位红线，再让<strong style={{ color: '#fce2a6' }}>多头进攻、空头拆台、交叉质询与首席风控一票否决</strong>同屏交锋，直接落槌输出「明日开盘行动卡」。
                       </Text>
                       <Group gap="xs" mt="sm" wrap="wrap">
                         <Badge color="gold" variant="light" size="sm" leftSection={<Sparkles size={12} />}>
-                          12 步压至 5 步高密度 · 零车轱辘话
+                          5 步并行交锋 · 秒级出卡
                         </Badge>
                         <Badge color="red" variant="light" size="sm">
                           超配 / 击穿止损强制红章否决
                         </Badge>
                         <Badge color="teal" variant="light" size="sm">
-                          T+5 / T+20 历史同形态时序推演
+                          T+5 / T+20 历史同形态回测
                         </Badge>
                       </Group>
                     </div>
@@ -252,21 +252,21 @@ export function App() {
               <Stack gap="lg">
                 <Group justify="space-between" align="center" wrap="wrap">
                   <div>
-                    <Badge color="gray" variant="light" size="sm">APPENDIX // 实验室附录</Badge>
-                    <Title order={2} mt={4}>专题机制辩论与可复现性实验档案馆</Title>
+                    <Badge color="gold" variant="light" size="sm">TOPIC &amp; BENCHMARK</Badge>
+                    <Title order={2} mt={4}>宏观专题辩论 &amp; 一致性压测</Title>
                     <Text size="sm" c="dimmed">
-                      保留议题辩论（社保/长钱入市）与多轮复现性实验室作为扩展研究，不干扰主线「私人持仓投委会」。
+                      围绕宏观议题组织多方机制推演，或对同一标的连续重跑多轮，检验投委会评级分布与稳定性。
                     </Text>
                   </div>
                   <Button size="xs" variant="light" color="gold" onClick={() => setView('warroom')}>
-                    ← 返回私人投委作战室
+                    ← 返回投委作战室
                   </Button>
                 </Group>
 
-                <Tabs value={labTab} onChange={(v) => setLabTab((v as 'topic' | 'papers') || 'topic')}>
+                <Tabs value={labTab} onChange={(v) => setLabTab((v as 'topic' | 'repro') || 'topic')}>
                   <Tabs.List mb="md">
-                    <Tabs.Tab value="topic">专题辩论（社保/长钱入市）</Tabs.Tab>
-                    <Tabs.Tab value="papers">复现实验与研究档案</Tabs.Tab>
+                    <Tabs.Tab value="topic">宏观专题辩论</Tabs.Tab>
+                    <Tabs.Tab value="repro">多轮一致性压测</Tabs.Tab>
                   </Tabs.List>
                 </Tabs>
 
@@ -275,8 +275,8 @@ export function App() {
                     <TopicDebate />
                   </Suspense>
                 ) : (
-                  <Suspense fallback={<Text c="dimmed">研究档案加载中…</Text>}>
-                    <PaperLibrary />
+                  <Suspense fallback={<Text c="dimmed">压测台加载中…</Text>}>
+                    <ReproExperiment />
                   </Suspense>
                 )}
               </Stack>

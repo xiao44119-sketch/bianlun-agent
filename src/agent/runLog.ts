@@ -1,6 +1,6 @@
 import type { RunRecord } from './types'
 
-const STORAGE_KEY = 'wanji-agent-run-log'
+const STORAGE_KEY = 'bianlun-agent-run-log'
 const MAX_RECORDS = 20
 
 let memory: RunRecord[] = load()

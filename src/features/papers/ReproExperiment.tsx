@@ -80,25 +80,48 @@ export function ReproExperiment() {
   const consistency = records.length ? (mode.count / records.length) * 100 : 0
 
   const chartOption: EChartsOption = {
+    backgroundColor: 'transparent',
     grid: { left: 48, right: 20, top: 24, bottom: 30 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    xAxis: { type: 'category', data: distribution.map((d) => d.lv) },
-    yAxis: { type: 'value', name: '次数' },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: 'rgba(7, 11, 22, 0.94)',
+      borderColor: 'rgba(230, 184, 92, 0.45)',
+      textStyle: { color: '#f1f5f9', fontSize: 12 },
+    },
+    xAxis: {
+      type: 'category',
+      data: distribution.map((d) => d.lv),
+      axisLabel: { color: '#94a3b8' },
+      axisLine: { lineStyle: { color: 'rgba(148,163,184,0.22)' } },
+    },
+    yAxis: {
+      type: 'value',
+      name: '次数',
+      nameTextStyle: { color: '#94a3b8' },
+      axisLabel: { color: '#94a3b8' },
+      splitLine: { lineStyle: { color: 'rgba(148,163,184,0.08)' } },
+    },
     series: [
       {
         type: 'bar',
         data: distribution.map((d) => d.count),
-        barWidth: 32,
-        itemStyle: { borderRadius: [6, 6, 0, 0], color: '#4f8cff' },
+        barWidth: 34,
+        itemStyle: { borderRadius: [6, 6, 0, 0], color: '#e6b85c' },
       },
     ],
   }
 
   return (
-    <Paper withBorder radius="xl" p="lg">
+    <Paper className="ic-panel ic-panel-gold" p="lg">
       <Group justify="space-between" align="center" mb="md" wrap="wrap" gap="sm">
-        <Text fw={700}>复现性实验</Text>
-        <Badge color="gray" variant="light" size="sm">演示行情</Badge>
+        <div>
+          <Text fw={800} size="md">多轮评级一致性压测</Text>
+          <Text size="xs" c="dimmed" mt={2}>
+            对同一标的连续独立跑多轮投委会，统计评级离散度与置信度标准差
+          </Text>
+        </div>
+        <Badge color="gold" variant="light" size="sm">稳定性基准</Badge>
       </Group>
 
       <Stack gap="sm">
@@ -129,7 +152,11 @@ export function ReproExperiment() {
         </Group>
 
         {!running && !confirming && (
-          <Button onClick={() => setConfirming(true)} disabled={count <= 0}>跑 {count} 次</Button>
+          <Group>
+            <Button className="btn-gavel-orbit" fw={800} onClick={() => setConfirming(true)} disabled={count <= 0}>
+              启动 {count} 轮压测
+            </Button>
+          </Group>
         )}
         {confirming && (
           <Paper withBorder radius="lg" p="md" style={{ background: 'rgba(245,165,36,0.08)', borderColor: 'rgba(245,165,36,0.3)' }}>
@@ -167,7 +194,7 @@ export function ReproExperiment() {
               <Button size="xs" variant="subtle" color="gray" onClick={() => void navigator.clipboard?.writeText(exportRunLog())}>复制运行日志</Button>
               <Button size="xs" variant="subtle" color="gray" onClick={() => {
                 const stamp = new Date().toISOString().slice(0, 10)
-                downloadTextFile(`wanji-run-log-${stamp}.json`, exportRunLog(), 'application/json;charset=utf-8')
+                downloadTextFile(`bianlun-run-log-${stamp}.json`, exportRunLog(), 'application/json;charset=utf-8')
               }}>导出 JSON</Button>
             </Group>
           </Stack>

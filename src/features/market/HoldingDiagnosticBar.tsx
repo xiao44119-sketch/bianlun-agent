@@ -370,7 +370,7 @@ export function HoldingDiagnosticBar({
                   {showExtraNews ? '收起真实新闻/公告投喂区' : '+ 粘贴最新新闻/财报原文（给多空喂真料）'}
                 </Button>
                 <Text size="11px" c="dimmed" className="mono-num">
-                  数据源：{stock.snapshotDate} · 0-Token 量化预检已激活
+                  数据源：{stock.snapshotDate} · 本地量化指标实时计算
                 </Text>
               </Group>
 
