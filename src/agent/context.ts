@@ -1,18 +1,12 @@
 import type { HoldingPosition, Stock } from '../types'
 import { computeHoldingMetrics, computeIndicators } from './indicators'
+import { dataSourceLabel } from '../data/stocks'
 
 export function buildMarketBrief(stock: Stock, holding?: HoldingPosition): string {
   const ind = computeIndicators(stock.series)
   const analog = ind.temporalAnalog
   const isResearch = holding?.intent === 'research' || (holding && holding.positionPct <= 0)
-  const sourceLabel =
-    stock.dataSource === 'live-quote'
-      ? '实时行情'
-      : stock.dataSource === 'research-query'
-        ? '用户自由提问研判（模型结合自身投研知识 + 下方量化基线推演）'
-        : stock.dataSource === 'custom-input'
-          ? '用户自定义持仓录入'
-          : `真实特征快照（${stock.snapshotDate}）`
+  const sourceLabel = dataSourceLabel(stock)
 
   const lines = [
     `【标的档案】${stock.name}（${stock.code} · ${stock.market} · ${stock.sector}）｜来源：${sourceLabel}`,

@@ -15,7 +15,7 @@ export interface Role {
   buildPrompt: (stock: Stock, brief: string, upstream: UpstreamMessage[], holding?: HoldingPosition) => string
 }
 
-/** 精简高密度投委会核心 5 角色（比传统 12 步省 ~58% Token，零废话） */
+/** 精简高密度投委会核心 5 角色（压缩重复上下文，每次任务完成 5 步裁决） */
 export const COMMITTEE_ROLE_COUNT = 5
 export const ROLE_COUNT = 10
 
@@ -190,14 +190,14 @@ export function buildManagerMessages(
       role: 'user',
       content:
         `${brief}\n\n以下是投委会辩论与风控审理记录：\n${opinions}\n\n` +
-        `你是「投委会主席」。请直接拍板，输出面向「明日开盘前可直接照做」的结构化决策，**只输出一个合法 JSON 对象**，禁止任何额外文字或 markdown 代码块：\n` +
+        `你是「投委会主席」。请直接拍板，输出面向「盘前情景决策」的结构化方案，仅列出条件、价位与失效点，**不构成可直接照做的操作指令**，只输出一个合法 JSON 对象，禁止任何额外文字或 markdown 代码块：\n` +
         `{\n` +
         `  "rating": "买入|增持|持有|减持|卖出",\n` +
         `  "confidence": 0-100,\n` +
         `  "bullScore": 0-100,\n` +
         `  "summary": "⚖️ 一句话直击用户纠结的核心决策（可自然点缀 1 个 emoji 与简短颜文字如 (•̀ω•́)✧，保持专业干脆）",\n` +
         `  "actionPlan": {\n` +
-        `    "headline": "🎯 明日开盘动作（18字内，如：🎯 反抽93元附近先减仓10%）",\n` +
+        `    "headline": "🎯 盘前情景动作（18字内，如：🎯 反抽93元附近先减仓10%）",\n` +
         `    "entryZone": "合理介入/加仓区间",\n` +
         `    "stopLossPrice": "明确硬止损价位",\n` +
         `    "takeProfitPrice": "分批止盈目标价",\n` +

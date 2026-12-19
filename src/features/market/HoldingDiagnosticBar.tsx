@@ -18,6 +18,7 @@ import type { HoldingPosition, Stock } from '../../types'
 import type { HoldingMetrics, StockIndicators } from '../../agent/types'
 import { parseHoldingScreenshot } from '../../agent/ocrHolding'
 import { QUICK_RESEARCH_PROMPTS } from '../../agent/queryResolver'
+import { dataSourceLabel } from '../../data/stocks'
 import { soundFx } from '../../lib/soundFx'
 
 export interface HoldingDiagnosticBarProps {
@@ -370,7 +371,7 @@ export function HoldingDiagnosticBar({
                   {showExtraNews ? '收起真实新闻/公告投喂区' : '+ 粘贴最新新闻/财报原文（给多空喂真料）'}
                 </Button>
                 <Text size="11px" c="dimmed" className="mono-num">
-                  数据源：{stock.snapshotDate} · 本地量化指标实时计算
+                  数据口径：{dataSourceLabel(stock)} · 本地量化指标实时计算
                 </Text>
               </Group>
 

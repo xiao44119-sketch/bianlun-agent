@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Badge, Grid, Group, Paper, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import type { EChartsOption } from 'echarts'
-import { buildCustomStock, defaultHoldingForStock, stocks } from '../../data/stocks'
+import { buildCustomStock, defaultHoldingForStock, dataSourceLabel, stocks } from '../../data/stocks'
 import { computeHoldingMetrics, computeIndicators, ma } from '../../agent/indicators'
 import { resolveUserQuery } from '../../agent/queryResolver'
 import type { HoldingPosition, Stock } from '../../types'
@@ -190,7 +190,7 @@ export function Dashboard({ demoNonce }: DashboardProps) {
       />
 
       <Grid id="debate-arena-anchor" gap="lg" align="flex-start">
-        {/* 左栏（核心主战场）：5 步异构投委会辩论剧场 + 拔河天平 + 明日开盘行动卡 */}
+        {/* 左栏（核心主战场）：5 步异构投委会辩论剧场 + 拔河天平 + 盘前情景行动卡 */}
         <Grid.Col span={{ base: 12, lg: 7 }}>
           <DebateBoard
             stock={stock}
@@ -247,6 +247,10 @@ export function Dashboard({ demoNonce }: DashboardProps) {
                   <MetricMini label="PE (TTM)" value={stock.peTtm} />
                 </Grid.Col>
               </Grid>
+
+              <Text size="10px" c="dimmed" mt="xs" className="mono-num">
+                数据口径：{dataSourceLabel(stock)}
+              </Text>
             </Paper>
 
             {/* 0-Token 时序同形态回测卡片（直击 Agent A 组「时序推演 25%」） */}

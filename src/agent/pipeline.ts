@@ -3,6 +3,7 @@ import { chatStream, isMockMode, isRechargeFailure, TokenDanceError } from '../l
 import type { ChatUsage } from '../lib/tokendance'
 import { makeMockChat } from '../lib/mockChat'
 import { buildMarketBrief } from './context'
+import { dataSourceLabel } from '../data/stocks'
 import { computeHoldingMetrics, computeIndicators } from './indicators'
 import {
   buildManagerMessages,
@@ -33,11 +34,11 @@ export interface StepDef {
 }
 
 /**
- * V2.0 默认高密度 5 步异构投委会（省 ~58% Token、响应快 3 倍、零废话）：
+ * V2.0 默认高密度 5 步异构投委会（压缩重复上下文、每次任务 5 步裁决）：
  *   1-2. 多头进攻手 || 空头拆台手（并行直出带数字证据论点）
  *   3.   核心分歧质询（1 轮直撞，不水回合）
  *   4.   首席风控官（结合用户真实仓位 + 止损红线）
- *   5.   投委会主席终审（严格 JSON：明日开盘行动卡 + T+5/T+20 三情景推演）
+ *   5.   投委会主席终审（严格 JSON：盘前情景行动卡 + T+5/T+20 三情景推演）
  */
 export const COMMITTEE_STEP_DEFS: StepDef[] = [
   { id: 'committee:bull', role: '多头进攻手', phase: 'debate', parallel: true },
@@ -351,5 +352,6 @@ function finalize(
     completionTokens: state.completionTokens,
     durationMs: Date.now() - startedAt,
     startedAt,
+    dataLabel: dataSourceLabel(stock),
   }
 }

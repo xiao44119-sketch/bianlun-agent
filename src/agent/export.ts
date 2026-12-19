@@ -1,7 +1,7 @@
 import type { RunRecord } from './types'
 
 /**
- * RunRecord 导出（明日开盘交接包：支持 Markdown / JSON 直接投喂个人 Agent，及一键生成决策卡 PNG）。
+ * RunRecord 导出（盘前情景交接包：支持 Markdown / JSON 直接投喂个人 Agent，及一键生成决策卡 PNG）。
  */
 export function runRecordToMarkdown(record: RunRecord): string {
   const { indicators, rating, holding, holdingMetrics } = record
@@ -13,12 +13,13 @@ export function runRecordToMarkdown(record: RunRecord): string {
   const lines = [
     record.topic ? `# ${record.topic} · 专题辩论结论` : `# ${record.stockName}（${record.stockId}）私人投委会决策卡`,
     '',
-    `> 生成时间：${new Date(record.startedAt).toLocaleString('zh-CN')}｜运行 ID：${record.id}｜模式：${record.mode === 'committee5' ? '5步高密度投委会（省~58% Token）' : record.mode}`,
+    `> 生成时间：${new Date(record.startedAt).toLocaleString('zh-CN')}｜运行 ID：${record.id}｜模式：${record.mode === 'committee5' ? '5步高密度投委会（减少重复上下文）' : record.mode}｜数据口径：${record.dataLabel ?? '见标的档案'}`,
     '> 免责声明：量化回测与多智能体辩论观点仅作决策辅助，不构成投资建议。',
     '',
     '## 1. 标的与个人持仓档案',
     '',
     `- 标的：${record.stockName}（${record.stockId}）`,
+    record.dataLabel ? `- 数据口径：${record.dataLabel}` : '',
   ]
 
   if (holding && holdingMetrics) {
@@ -38,7 +39,7 @@ export function runRecordToMarkdown(record: RunRecord): string {
     `- 年化波动率：${indicators.volatility}%｜最大回撤：${indicators.maxDrawdown}%｜支撑 / 压力：${indicators.supportLevel} / ${indicators.resistanceLevel}`,
     `- 历史同形态（${indicators.temporalAnalog.regimeLabel}，${indicators.temporalAnalog.sampleCount} 样本）：T+5 胜率 ${indicators.temporalAnalog.winRate5d}%（中位 ${indicators.temporalAnalog.medianRet5d}%）｜T+20 胜率 ${indicators.temporalAnalog.winRate20d}%（中位 ${indicators.temporalAnalog.medianRet20d}%）`,
     '',
-    '## 3. 投委会终审与明日开盘行动计划',
+    '## 3. 投委会终审与盘前情景计划',
     '',
     `- 最终评级：**${rating.level}**（置信度 ${rating.confidence}%｜多空拔河指数 ${rating.bullScore}/100）`,
     `- 结论摘要：${rating.summary}`,
@@ -76,7 +77,7 @@ export function runRecordToMarkdown(record: RunRecord): string {
     '',
     '## 6. Token 效率审计',
     '',
-    `- 模型调用次数：${record.totalCalls} 次（传统 12 步基准省约 ${Math.max(0, Math.round((1 - record.totalCalls / 12) * 100))}% 调用）`,
+    `- 模型调用次数：${record.totalCalls} 次（单次任务完成 5 步裁决，压缩重复上下文；非按调用次数计费）`,
     `- Prompt / Completion tokens：${record.promptTokens} / ${record.completionTokens}`,
     `- 耗时：${(record.durationMs / 1000).toFixed(1)}s`,
     '',
@@ -107,7 +108,7 @@ export function exportFilename(record: RunRecord, ext: string): string {
   return `bianlun-${safe}-${record.id}-${stamp}.${ext}`
 }
 
-/** 将「明日开盘行动卡」渲染为高质感 1200×675 PNG 图片一键保存（零硬字幕，纯净终端排版）。 */
+/** 将「盘前情景决策卡」渲染为高质感 1200×675 PNG 图片一键保存（零硬字幕，纯净终端排版）。 */
 export function exportDecisionCardPng(record: RunRecord): void {
   const canvas = document.createElement('canvas')
   canvas.width = 1200
@@ -128,7 +129,7 @@ export function exportDecisionCardPng(record: RunRecord): void {
 
   ctx.fillStyle = '#e6b85c'
   ctx.font = '700 16px monospace'
-  ctx.fillText('BIANLUN IC // 辩论 AGENT 私人投委会 · 明日开盘决策卡', 60, 76)
+  ctx.fillText('BIANLUN IC // 辩论 AGENT 私人投委会 · 盘前情景决策卡', 60, 76)
 
   ctx.fillStyle = '#f8fafc'
   ctx.font = '900 40px "PingFang SC", sans-serif'
@@ -176,7 +177,7 @@ export function exportDecisionCardPng(record: RunRecord): void {
     ctx.strokeRect(60, nextY + 6, 1080, 104)
     ctx.fillStyle = '#fde68a'
     ctx.font = '700 22px "PingFang SC", sans-serif'
-    ctx.fillText(`明日开盘执行：${rating.actionPlan.headline}`, 82, nextY + 44)
+    ctx.fillText(`盘前情景：${rating.actionPlan.headline}`, 82, nextY + 44)
     ctx.fillStyle = '#cbd5e1'
     ctx.font = '600 17px monospace'
     ctx.fillText(

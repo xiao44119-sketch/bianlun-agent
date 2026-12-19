@@ -245,6 +245,22 @@ export function defaultHoldingForStock(stock: Stock): HoldingPosition {
   }
 }
 
+/** 统一数据口径标签：界面、辩论 prompt、导出交接包共用，避免各说各话。 */
+export function dataSourceLabel(stock: Stock): string {
+  switch (stock.dataSource) {
+    case 'live-quote':
+      return '实时行情'
+    case 'historical-snapshot':
+      return `内置历史快照（${stock.snapshotDate}，非实时盘口）`
+    case 'custom-input':
+      return `用户自定义录入（${stock.snapshotDate}，历史序列为合成参考轮廓）`
+    case 'research-query':
+      return `自由提问研判（${stock.snapshotDate}，量化基线 + 模型推演）`
+    default:
+      return stock.snapshotDate
+  }
+}
+
 /** 根据用户输入的任意代码/现价构建自定义标的对象（支持任意 A/港/美股诊断）。 */
 export function buildCustomStock(input: {
   code: string
@@ -301,7 +317,7 @@ export function buildCustomStock(input: {
     low: Number((price * 0.978).toFixed(2)),
     turnover: '用户输入持仓',
     peTtm: '—',
-    focus: input.customNews?.trim() || '结合用户真实持仓成本、仓位比例与关键止损位做风险收益比推演',
+    focus: input.customNews?.trim() || '结合用户真实持仓成本、仓位比例与关键止损位做风险收益比推演（历史序列为合成参考轮廓，非历史走势）',
     catalysts: input.customNews?.trim() ? [input.customNews.trim().slice(0, 90)] : ['以用户自定义现价与仓位约束为核心评估基准'],
     keyRisks: ['缺少实时逐笔盘口，需严格遵守硬止损价与波动率仓位上限'],
     series,

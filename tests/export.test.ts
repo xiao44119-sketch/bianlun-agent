@@ -77,13 +77,14 @@ function makeRecord(): RunRecord {
 }
 
 describe('export', () => {
-  it('Markdown 包含持仓、时序回测、明日行动清单、情景推演与调用统计', () => {
+  it('Markdown 包含持仓、时序回测、盘前情景清单、情景推演与调用统计', () => {
     const md = runRecordToMarkdown(makeRecord())
     expect(md).toContain('# 宁德时代（300750）私人投委会决策卡')
     expect(md).toContain('252.00')
     expect(md).toContain('MA5 / MA20：261.2 / 256.8')
     expect(md).toContain('T+20 胜率 71%')
-    expect(md).toContain('投委会终审与明日开盘行动计划')
+    expect(md).toContain('投委会终审与盘前情景计划')
+    expect(md).toContain('压缩重复上下文')
     expect(md).toContain('硬止损价：231.84')
     expect(md).toContain('最终评级：**增持**')
     expect(md).toContain('置信度 72%')

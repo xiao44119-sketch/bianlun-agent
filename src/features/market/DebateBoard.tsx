@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import type { HoldingPosition, Stock } from '../../types'
 import type { HoldingMetrics, Rating, Step, StockIndicators } from '../../agent/types'
+import { dataSourceLabel } from '../../data/stocks'
 import { useAgentRun } from './useAgentRun'
 import { RatingCard } from './RatingCard'
 import { UsageBar } from './UsageBar'
@@ -294,10 +295,10 @@ export function DebateBoard({
           </div>
         </div>
 
-        {/* 终审「明日开盘行动卡」+ Token 效率条 + 一键导出 */}
+        {/* 终审「盘前情景行动卡」+ Token 效率条 + 一键导出 */}
         {run.rating && (
           <Stack gap="xs">
-            <RatingCard rating={run.rating} />
+            <RatingCard rating={run.rating} dataLabel={dataSourceLabel(stock)} />
             <UsageBar
               totalCalls={run.totalCalls}
               promptTokens={run.promptTokens}
@@ -367,7 +368,7 @@ export function DebateBoard({
                 投委会席位已就绪 · 点击「敲槌开庭」启动 5 步异构交锋
               </Text>
               <Text size="xs" c="dimmed" ta="center" maw={480}>
-                1-2. 多头进攻手 &amp; 空头拆台手并行质证 → 3. 交叉质询直撞核心分歧 → 4. 首席风控官按你的真实仓位审止损 → 5. 主席落槌生成明日开盘行动卡。
+                1-2. 多头进攻手 &amp; 空头拆台手并行质证 → 3. 交叉质询直撞核心分歧 → 4. 首席风控官按你的真实仓位审止损 → 5. 主席落槌生成盘前情景行动卡。
               </Text>
             </Stack>
           </Paper>

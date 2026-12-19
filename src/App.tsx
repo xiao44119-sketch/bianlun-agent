@@ -203,20 +203,20 @@ export function App() {
                           color: '#fff',
                         }}
                       >
-                        你的 5 秒私人投委会：问任何股票指数或传持仓，让多空当庭交锋
+                        你的五步私人投委会：问任何股票指数或传持仓，让多空当庭交锋
                       </Title>
                       <Text size="sm" c="gray.3" mt="xs" style={{ lineHeight: 1.65 }}>
-                        输入标的或真实持仓——先算出波动率、支撑压力与凯利仓位红线，再让<strong style={{ color: '#fce2a6' }}>多头进攻、空头拆台、交叉质询与首席风控一票否决</strong>同屏交锋，直接落槌输出「明日开盘行动卡」。
+                        输入标的或真实持仓——先算出波动率、支撑压力与仓位风险上限，再让<strong style={{ color: '#fce2a6' }}>多头进攻、空头拆台、交叉质询与首席风控一票否决</strong>同屏交锋，直接落槌输出「盘前情景行动卡」。
                       </Text>
                       <Group gap="xs" mt="sm" wrap="wrap">
                         <Badge color="gold" variant="light" size="sm" leftSection={<Sparkles size={12} />}>
-                          5 步并行交锋 · 秒级出卡
+                          5 步交锋 · 盘前情景卡
                         </Badge>
                         <Badge color="red" variant="light" size="sm">
                           超配 / 击穿止损强制红章否决
                         </Badge>
                         <Badge color="teal" variant="light" size="sm">
-                          T+5 / T+20 历史同形态回测
+                          T+5 / T+20 历史情景统计
                         </Badge>
                       </Group>
                     </div>
@@ -239,7 +239,7 @@ export function App() {
                           一键开庭演练
                         </Button>
                         <Text size="11px" c="dimmed" ta="center" className="mono-num">
-                          5 CALLS · ~6 SEC
+                          5 CALLS · 五步裁决
                         </Text>
                       </Stack>
                     </Group>

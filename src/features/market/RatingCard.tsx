@@ -13,9 +13,10 @@ const LEVEL_INDEX: Record<RatingLevel, number> = {
 
 export interface RatingCardProps {
   rating: Rating
+  dataLabel?: string
 }
 
-export function RatingCard({ rating }: RatingCardProps) {
+export function RatingCard({ rating, dataLabel }: RatingCardProps) {
   const isFallback = rating.source === 'rule-fallback'
   const vetoHits = rating.guardrails.filter((g) => g.severity === 'veto')
   const levelColor =
@@ -74,19 +75,19 @@ export function RatingCard({ rating }: RatingCardProps) {
           ))}
         </div>
 
-        {/* 明日开盘一句话定调 */}
+        {/* 盘前一句话定调 */}
         {rating.summary && (
           <Text size="sm" fw={600} c="gray.1" style={{ lineHeight: 1.6 }}>
             {rating.summary}
           </Text>
         )}
 
-        {/* 明日开盘 4 格 3D 可执行参数 */}
+        {/* 盘前情景 4 格参数 */}
         {rating.actionPlan && (
           <Stack gap={8}>
             <div className="action-headline-3d">
               <Text size="xs" fw={800} c="gold.1" style={{ letterSpacing: '0.01em' }}>
-                明日核心动作：{rating.actionPlan.headline}
+                盘前核心动作：{rating.actionPlan.headline}
               </Text>
             </div>
             <div className="action-grid">
@@ -200,6 +201,12 @@ export function RatingCard({ rating }: RatingCardProps) {
               </Tooltip>
             ))}
           </Group>
+        )}
+
+        {dataLabel && (
+          <Text size="10px" c="dimmed" mt="xs" className="mono-num">
+            数据口径：{dataLabel} · 规则兜底已标注，不构成投资建议
+          </Text>
         )}
       </Stack>
     </div>

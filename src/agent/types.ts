@@ -131,6 +131,8 @@ export interface RunRecord {
   id: string
   stockId: string
   stockName: string
+  /** 数据口径说明（界面、导出、个人 Agent 交接共用） */
+  dataLabel?: string
   mode: 'committee5' | 'legacy12' | 'topic'
   topic?: string
   holding?: HoldingPosition
