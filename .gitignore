@@ -4,3 +4,8 @@ dist/
 *.tsbuildinfo
 .DS_Store
 .sites-check/
+pplx-finance-01.png
+promo-video/audio_clips_v2/
+promo-video/real_captures/
+promo-video/stills/
+promo-video/capture_real_demo.mjs
