@@ -126,7 +126,7 @@ TokenPay 专项赛道（词元跳动｜全赛道可叠加）
 
 **技术栈（逗号分隔）**
 ```
-React, TypeScript, Mantine, ECharts, Vite, TokenDance Gateway, SSE 流式输出, 多智能体投委会, 规则护栏
+React, TypeScript, Mantine, ECharts, Vite, TokenDance Gateway, SSE, Vitest
 ```
 
 ## 5. 一页案例卡（A/B 组与开放选题通用，可直接贴进附件或详情）
