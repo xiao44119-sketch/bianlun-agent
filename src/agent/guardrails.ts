@@ -205,8 +205,9 @@ export function applyGuardrails({ stock, riskStances, model, holding }: Guardrai
     })
   }
 
-  // 2. 真实持仓超配硬刹车（用户仓位 > 凯利波动率安全上限）
-  if (holding) {
+  // 2. 真实持仓超配与止损硬刹车（仅针对已有真实持仓；空仓调研模式跳过持仓超配/止损击穿误报）
+  const isHoldingActive = Boolean(holding && holding.intent !== 'research' && holding.positionPct > 0)
+  if (holding && isHoldingActive) {
     const hm = computeHoldingMetrics(holding, ind)
     if (hm.overAllocated) {
       actionPlan.maxPositionPct = Math.min(actionPlan.maxPositionPct, ind.kellyCapPct)

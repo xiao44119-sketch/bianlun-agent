@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>辩论 Agent · BIANLUN IC — 巫师暗黑金融高级风宣传片 (1920×1080 Clean Feed)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #030406;
+      overflow: hidden;
+      font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+    #stage {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 1920px; height: 1080px;
+      transform: translate(-50%, -50%);
+      background: #030406;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      left: 0; top: 0;
+      width: 1920px; height: 1080px;
+      display: block;
+    }
+    #controls {
+      position: fixed;
+      bottom: 18px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 14, 24, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 184, 92, 0.35);
+      border-radius: 999px;
+      padding: 8px 20px;
+      display: flex; align-items: center; gap: 14px;
+      z-index: 9999; color: #f1f5f9; font-size: 13px; font-family: Menlo, monospace;
+    }
+    #controls button {
+      background: #e6b85c; color: #050810; border: 0; border-radius: 999px;
+      padding: 5px 14px; font-weight: 800; cursor: pointer;
+    }
+    #slider { width: 380px; accent-color: #e6b85c; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c" width="1920" height="1080"></canvas>
+  </div>
+
+  <div id="controls">
+    <button id="btnPlay">PLAY</button>
+    <input id="slider" type="range" min="0" max="76" step="0.02" value="0" />
+    <span id="timeLabel">0.00s / 76.00s</span>
+  </div>
+
+  <script src="./timeline.js"></script>
+  <script>
+  (async function () {
+    const isRender = new URLSearchParams(location.search).has('render');
+    if (isRender) document.getElementById('controls').style.display = 'none';
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1920, H = 1080, CX = 960, HORIZON_Y = 560, FOCAL = 920;
+
+    // 1. 加载并解码唯一品牌资产（零外网依赖）
+    const logoImg = new Image();
+    logoImg.src = './assets/bianlun-logo.png';
+    try { await logoImg.decode(); } catch (_) {}
+
+    // 预制作径向柔边圆形徽章离屏缓存（彻底融进暗黑宇宙）
+    const logoStamp = document.createElement('canvas');
+    logoStamp.width = 560; logoStamp.height = 560;
+    const lctx = logoStamp.getContext('2d');
+    lctx.drawImage(logoImg, 0, 0, 560, 560);
+    lctx.globalCompositeOperation = 'destination-in';
+    const lmask = lctx.createRadialGradient(280, 280, 140, 280, 280, 275);
+    lmask.addColorStop(0, 'rgba(255,255,255,1)');
+    lmask.addColorStop(0.72, 'rgba(255,255,255,0.96)');
+    lmask.addColorStop(1, 'rgba(255,255,255,0)');
+    lctx.fillStyle = lmask;
+    lctx.fillRect(0, 0, 560, 560);
+
+    // 读取由 build_audio.py 精确生成的唯一时间轴
+    const TL = window.TIMELINE || {
+      duration: 76,
+      scenes: [
+        { id: 's1_pain',   index: 1, title: '情绪的代价',           en: 'THE COST OF EMOTIONAL TRADING',                start: 0.0,  end: 9.8,  duration: 9.8 },
+        { id: 's2_flaw',   index: 2, title: '告别假数据空转',       en: 'END THE FAKE-DATA TOKEN BURN',                 start: 9.8,  end: 19.2, duration: 9.4 },
+        { id: 's3_crest',  index: 3, title: '辩论 Agent · BIANLUN IC', en: 'HUANGLIAN DEBATE × INVESTMENT COMMITTEE',   start: 19.2, end: 29.0, duration: 9.8 },
+        { id: 's4_quant',  index: 4, title: '零 Token 时序预检',    en: 'ZERO-TOKEN QUANT & TEMPORAL ANALOG ENGINE',    start: 29.0, end: 40.5, duration: 11.5 },
+        { id: 's5_arena',  index: 5, title: '五步异构当庭交锋',     en: '5-STEP HETEROGENEOUS DEBATE ARENA',            start: 40.5, end: 52.0, duration: 11.5 },
+        { id: 's6_veto',   index: 6, title: '首席风控一票否决',     en: 'HARD-CODED RISK VETO GUARDRAILS',              start: 52.0, end: 62.0, duration: 10.0 },
+        { id: 's7_card',   index: 7, title: '明日开盘行动卡',       en: 'TOMORROW OPENING ACTION CARD',                 start: 62.0, end: 71.0, duration: 9.0 },
+        { id: 's8_finale', index: 8, title: '敬畏每一次下注',       en: 'RESPECT EVERY SINGLE BET',                     start: 71.0, end: 76.0, duration: 5.0 },
+      ],
+    };
+    const DURATION = TL.duration;
+    const SCENES = TL.scenes;
+
+    // 确定性数学缓动（严禁 Math.random / Date.now）
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+    const easeInOutCubic = (x) => { const c = clamp(x, 0, 1); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; };
+    const easeOutBack = (x) => { const c = clamp(x, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); };
+
+    // 确定性伪随机星尘（零 Math.random）
+    const DUST = Array.from({ length: 68 }, (_, i) => {
+      const h1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      const h2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+      const h3 = Math.sin(i * 419.2 + 73.1) * 43758.5453;
+      return {
+        x: (h1 - Math.floor(h1)) * W,
+        y: (h2 - Math.floor(h2)) * (H - 80),
+        r: 0.9 + (h3 - Math.floor(h3)) * 2.0,
+        spd: 8 + (i % 7) * 4.2,
+        gold: i % 3 !== 0,
+      };
+    });
+
+    // 3D 透视投影（继承 01-dark-finance 暗黑金融宇宙经典相机）
+    function project(x, y, z, camZ = 0, camY = 0) {
+      const pz = z - camZ;
+      if (pz <= 12) return null;
+      const scale = FOCAL / pz;
+      return { px: CX + x * scale, py: HORIZON_Y - (y - camY) * scale, scale, pz };
+    }
+
+    // 经典暗黑金融发光核心球
+    function drawOrb(cx, cy, r, tint = 'gold', alpha = 1) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const pal = tint === 'crimson'
+        ? ['rgba(255,220,220,0.96)', 'rgba(239,68,68,0.52)', 'rgba(185,28,28,0.16)']
+        : tint === 'emerald'
+          ? ['rgba(220,255,242,0.96)', 'rgba(16,185,129,0.50)', 'rgba(6,95,70,0.14)']
+          : tint === 'silver'
+            ? ['rgba(255,255,255,0.96)', 'rgba(203,213,225,0.45)', 'rgba(100,130,180,0.12)']
+            : ['rgba(255,248,225,0.98)', 'rgba(230,184,92,0.52)', 'rgba(180,120,30,0.14)'];
+      const hr = r * 5.6;
+      const g = ctx.createRadialGradient(cx, cy, r * 0.25, cx, cy, hr);
+      g.addColorStop(0, pal[0]);
+      g.addColorStop(0.18, pal[1]);
+      g.addColorStop(0.55, pal[2]);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, hr, 0, Math.PI * 2); ctx.fill();
+
+      const cg = ctx.createRadialGradient(cx - r * 0.22, cy - r * 0.22, r * 0.08, cx, cy, r);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.75, pal[0]);
+      cg.addColorStop(1, pal[1]);
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 地面高光倒影池
+    function drawGroundPool(gx, gy, rx, ry, colorRgb = '230,184,92', alpha = 1) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+      const pg = ctx.createRadialGradient(gx, gy, 8, gx, gy, rx);
+      pg.addColorStop(0, `rgba(${colorRgb}, ${0.38 * alpha})`);
+      pg.addColorStop(0.38, `rgba(${colorRgb}, ${0.14 * alpha})`);
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = pg;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 圆角精密面板辅助
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // 暗黑金属立柱群（Scene 1）
+    const PILLARS = Array.from({ length: 12 }, (_, i) => {
+      const ang = (i / 12) * Math.PI * 2 + 0.26;
+      return {
+        x: Math.cos(ang) * 680,
+        z: 740 + Math.sin(ang) * 370,
+        h: 135 + Math.sin(i * 1.9) * 28,
+        w: 28,
+      };
+    }).sort((a, b) => b.z - a.z);
+
+    // 真实特征 45 日收盘价序列（中芯国际 688981）
+    const REAL_SERIES = [
+      74.2, 75.1, 74.6, 76.4, 78.2, 77.5, 79.8, 82.1, 80.9, 83.4,
+      85.6, 84.2, 81.8, 79.5, 80.7, 82.3, 81.9, 83.8, 86.2, 88.5,
+      91.0, 89.4, 87.2, 85.8, 84.1, 86.0, 87.4, 86.9, 88.2, 90.1,
+      92.4, 94.8, 93.1, 90.6, 88.4, 86.7, 87.9, 89.5, 88.8, 87.6,
+      88.9, 90.2, 89.4, 89.7, 91.8,
+    ];
+
+    // 顶部极简编辑部章节角标（严守纯净无硬字幕规范：仅左上角 1 行精致章号，绝不在底部压任何旁白字幕！）
+    function drawChapterHeader(sc, localT, alpha) {
+      if (!sc || alpha <= 0.02 || sc.id === 's8_finale') return;
+      ctx.save();
+      ctx.globalAlpha = alpha * easeOutCubic(localT / 0.55);
+      const x = 92, y = 78;
+      // 细金竖线
+      ctx.fillStyle = '#e6b85c';
+      ctx.fillRect(x, y - 4, 3, 52);
+      ctx.font = '700 15px Menlo, monospace';
+      ctx.fillStyle = '#e6b85c';
+      ctx.textAlign = 'left';
+      ctx.fillText(`0${sc.index} // ${sc.en}`, x + 18, y + 12);
+      ctx.font = '800 32px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(sc.title, x + 18, y + 48);
+
+      // 右上角极淡机构水印标识
+      ctx.textAlign = 'right';
+      ctx.font = '700 13px Menlo, monospace';
+      ctx.fillStyle = 'rgba(230, 184, 92, 0.65)';
+      ctx.fillText('BIANLUN IC  ·  PRIVATE INVESTMENT COMMITTEE', W - 92, y + 14);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.48)';
+      ctx.fillText('HACKFLOWS S1 // AGENT TRACK', W - 92, y + 36);
+      ctx.restore();
+    }
+
+    // 共享宇宙基底（天空 + 锐利地平线 + 透视网格 + 暗夜金尘 + 细微胶片暗角）
+    function drawUniverseBase(t, waveBoost = 0.2) {
+      const sky = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
+      sky.addColorStop(0, '#020306');
+      sky.addColorStop(0.68, '#070b14');
+      sky.addColorStop(1, '#121826');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, HORIZON_Y);
+
+      const gnd = ctx.createLinearGradient(0, HORIZON_Y, 0, H);
+      gnd.addColorStop(0, '#0b0f18');
+      gnd.addColorStop(0.36, '#05070d');
+      gnd.addColorStop(1, '#020305');
+      ctx.fillStyle = gnd;
+      ctx.fillRect(0, HORIZON_Y, W, H - HORIZON_Y);
+
+      // 地平光缝
+      const hGrad = ctx.createLinearGradient(0, 0, W, 0);
+      hGrad.addColorStop(0, 'rgba(230,184,92,0)');
+      hGrad.addColorStop(0.25, 'rgba(148,163,184,0.14)');
+      hGrad.addColorStop(0.5, 'rgba(230,184,92,0.34)');
+      hGrad.addColorStop(0.75, 'rgba(148,163,184,0.14)');
+      hGrad.addColorStop(1, 'rgba(230,184,92,0)');
+      ctx.strokeStyle = hGrad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, HORIZON_Y); ctx.lineTo(W, HORIZON_Y); ctx.stroke();
+
+      // 地面透视纵线与横线
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200, 220, 255, 0.032)';
+      ctx.lineWidth = 1;
+      for (let gx = -1800; gx <= 1800; gx += 260) {
+        const a = project(gx, 0, 440, 0, 32);
+        const b = project(gx, 0, 1750, 0, 32);
+        if (a && b) {
+          ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py); ctx.stroke();
+        }
+      }
+      for (let gz = 540; gz <= 1540; gz += 170) {
+        const a = project(-1800, 0, gz, 0, 32);
+        const b = project(1800, 0, gz, 0, 32);
+        if (a && b) {
+          ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py); ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 青岛黄海双层流金地平浪弧
+      ctx.save();
+      for (let w = 0; w < 2; w++) {
+        ctx.beginPath();
+        const baseY = 935 + w * 28;
+        for (let x = 0; x <= W; x += 24) {
+          const y = baseY + Math.sin(x * 0.0038 + t * (w === 0 ? 1.1 : -0.8) + w * 1.5) * (16 - w * 4);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = w === 0
+          ? `rgba(230, 184, 92, ${0.14 + waveBoost * 0.24})`
+          : `rgba(56, 189, 248, ${0.06 + waveBoost * 0.12})`;
+        ctx.lineWidth = w === 0 ? 1.6 : 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 确定性漂浮暗夜金尘
+      ctx.save();
+      for (let i = 0; i < DUST.length; i++) {
+        const d = DUST[i];
+        const y = ((d.y - t * d.spd) % H + H) % H;
+        const x = d.x + Math.sin(t * 0.6 + i) * 14;
+        const tw = 0.16 + 0.30 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.7));
+        ctx.fillStyle = d.gold ? `rgba(246, 208, 122, ${tw})` : `rgba(148, 197, 255, ${tw * 0.7})`;
+        ctx.beginPath(); ctx.arc(x, y, d.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 工具：场景淡入淡出包络（0.45s 丝滑叠化）
+    function sceneEnvelope(t, sc) {
+      const pad = 0.35;
+      if (t < sc.start - pad || t > sc.end + pad) return 0;
+      const fi = sc.index === 1 ? clamp(t / 0.65, 0, 1) : clamp((t - (sc.start - pad)) / 0.6, 0, 1);
+      const fo = sc.index === SCENES.length
+        ? clamp((DURATION - t) / 0.8, 0, 1)
+        : clamp(((sc.end + pad) - t) / 0.6, 0, 1);
+      return Math.min(fi, fo);
+    }
+
+    // ==================== 8 幕绘制器 ====================
+
+    function renderS1Pain(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      const p = st / sc.duration;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      const camZ = -90 + easeInOutCubic(p) * 115;
+      const camY = 38 - easeInOutCubic(p) * 12;
+
+      // 12 根暗黑金融宇宙金属立柱
+      for (const pl of PILLARS) {
+        const base = project(pl.x, 0, pl.z, camZ, camY);
+        const top = project(pl.x, pl.h, pl.z, camZ, camY);
+        if (!base || !top) continue;
+        const bw = pl.w * base.scale;
+        const bh = base.py - top.py;
+        ctx.beginPath();
+        ctx.ellipse(base.px, base.py, bw * 1.45, bw * 0.42, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fill();
+
+        const isL = pl.x < 0;
+        const g = ctx.createLinearGradient(base.px - bw / 2, 0, base.px + bw / 2, 0);
+        g.addColorStop(isL ? 0 : 1, '#10141d');
+        g.addColorStop(0.55, '#222a38');
+        g.addColorStop(isL ? 1 : 0, '#9ba8bc');
+        ctx.fillStyle = g;
+        ctx.fillRect(base.px - bw / 2, top.py, bw, bh);
+
+        ctx.beginPath();
+        ctx.ellipse(base.px, top.py, bw / 2, bw * 0.22, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#c4cfdf'; ctx.fill();
+      }
+
+      // 中心冷光球与赤红风险心电折线
+      const orbP = project(0, 44 + Math.sin(st * 2.2) * 6, 740, camZ, camY);
+      const gndP = project(0, 0, 740, camZ, camY);
+      if (orbP && gndP) {
+        drawGroundPool(gndP.px, gndP.py + 6, 420 * orbP.scale, 118 * orbP.scale, st > 3.2 ? '239,68,68' : '210,225,255', 1);
+        drawOrb(orbP.px, orbP.py, 36 * orbP.scale, st > 3.2 ? 'crimson' : 'silver', 1);
+      }
+
+      // 漂浮失控走势折线（跌穿成本虚线）
+      const kProg = easeOutCubic(clamp((st - 0.6) / 3.8, 0, 1));
+      const x0 = 330, x1 = 1590, costY = 470;
+      ctx.save();
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = 'rgba(230, 184, 92, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x0, costY); ctx.lineTo(x0 + (x1 - x0) * kProg, costY); ctx.stroke();
+      ctx.setLineDash([]);
+      if (kProg > 0.2) {
+        ctx.font = '700 16px Menlo, monospace';
+        ctx.fillStyle = '#fce2a6';
+        ctx.textAlign = 'right';
+        ctx.fillText('COST BASIS // 成本线', x0 + (x1 - x0) * kProg, costY - 12);
+      }
+
+      const pts = [
+        0, -28, -56, -42, -78, -62, -18, 12, -8, 34, 68, 52, 96, 138, 112, 168, 214, 188, 232,
+      ];
+      const maxIdx = Math.floor(kProg * (pts.length - 1));
+      ctx.beginPath();
+      for (let i = 0; i <= maxIdx; i++) {
+        const px = x0 + (i / (pts.length - 1)) * (x1 - x0);
+        const py = costY + pts[i];
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3.6;
+      ctx.shadowColor = 'rgba(239,68,68,0.75)';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 三个情绪困境铭牌（中上部清晰排布）
+      const dilemmas = [
+        { text: '割 肉 ？', x: 560, y: 740, delay: 3.4 },
+        { text: '硬 扛 ？', x: 960, y: 770, delay: 4.1 },
+        { text: '补 仓 ？', x: 1360, y: 740, delay: 4.8 },
+      ];
+      for (const d of dilemmas) {
+        const da = easeOutCubic(clamp((st - d.delay) / 0.7, 0, 1));
+        if (da <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = alpha * da;
+        const dy = d.y + (1 - da) * 24;
+        roundRect(d.x - 108, dy - 38, 216, 76, 8);
+        ctx.fillStyle = 'rgba(11, 16, 29, 0.86)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.font = '800 32px "PingFang SC", sans-serif';
+        ctx.fillStyle = '#fecaca';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.text, d.x, dy + 11);
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderS2Flaw(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 中央金色分割光柱
+      const divG = ctx.createLinearGradient(0, 180, 0, 920);
+      divG.addColorStop(0, 'rgba(230,184,92,0)');
+      divG.addColorStop(0.5, 'rgba(230,184,92,0.55)');
+      divG.addColorStop(1, 'rgba(230,184,92,0)');
+      ctx.strokeStyle = divG;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(CX, 180); ctx.lineTo(CX, 920); ctx.stroke();
+
+      // 左侧：传统 12 步空转 + 假正弦波（带红色激光划掉）
+      const lx = 490, ly = 540;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '700 18px Menlo, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('LEGACY 12-STEP LOOP // 传统多智能体空转', lx, 250);
+      ctx.font = '800 44px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('12 次调用 · 假波形吵架', lx, 310);
+
+      // 假正弦波
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const px = 210 + (i / 120) * 560;
+        const py = ly + Math.sin(i * 0.16 + st * 2.5) * 48;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // 12 个混乱旋转节点
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + st * 0.55;
+        const nx = lx + Math.cos(ang) * 215;
+        const ny = ly + Math.sin(ang) * 145;
+        ctx.beginPath(); ctx.arc(nx, ny, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.9)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.font = '700 12px Menlo, monospace'; ctx.fillStyle = '#64748b';
+        ctx.fillText(String(i + 1).padStart(2, '0'), nx, ny + 4);
+      }
+
+      // 红色激光斜劈斩断旧模式
+      const slash = easeOutCubic(clamp((st - 2.6) / 0.55, 0, 1));
+      if (slash > 0) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 5;
+        ctx.shadowColor = 'rgba(239,68,68,0.85)'; ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(230, 360);
+        ctx.lineTo(230 + 520 * slash, 360 + 360 * slash);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.font = '700 20px Menlo, monospace';
+      ctx.fillStyle = '#f87171';
+      ctx.fillText('~20s WAIT  ·  HIGH TOKEN WASTE', lx, 825);
+      ctx.restore();
+
+      // 右侧：5 座高密度香槟金异构巨构立柱升起
+      const rx = 1430;
+      const rise = easeOutCubic(clamp((st - 3.0) / 1.4, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * rise;
+      ctx.textAlign = 'center';
+      ctx.font = '700 18px Menlo, monospace';
+      ctx.fillStyle = '#e6b85c';
+      ctx.fillText('BIANLUN V2.0 // 高密度异构投委会', rx, 250);
+      ctx.font = '800 44px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('5 步直出 · 省 58% Token', rx, 310);
+
+      drawGroundPool(rx, 735, 360, 62, '230,184,92', rise);
+
+      const cols = [
+        { k: '01', name: '多头进攻', c: '#ef4444', h: 240 },
+        { k: '02', name: '空头拆台', c: '#10b981', h: 240 },
+        { k: '03', name: '分歧质询', c: '#e6b85c', h: 280 },
+        { k: '04', name: '风控强刹', c: '#38bdf8', h: 310 },
+        { k: '05', name: '主席落槌', c: '#fce2a6', h: 340 },
+      ];
+      cols.forEach((col, i) => {
+        const cProg = easeOutCubic(clamp((st - 3.3 - i * 0.25) / 0.7, 0, 1));
+        const bx = 1130 + i * 150;
+        const bh = col.h * cProg;
+        const by = 730 - bh;
+        roundRect(bx - 48, by, 96, bh, 6);
+        const bg = ctx.createLinearGradient(bx, by, bx, 730);
+        bg.addColorStop(0, 'rgba(230,184,92,0.22)');
+        bg.addColorStop(1, 'rgba(11,16,29,0.92)');
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.strokeStyle = col.c; ctx.lineWidth = 2; ctx.stroke();
+
+        if (cProg > 0.5) {
+          ctx.font = '800 16px Menlo, monospace'; ctx.fillStyle = col.c;
+          ctx.fillText(col.k, bx, by + 30);
+          ctx.font = '700 18px "PingFang SC", sans-serif'; ctx.fillStyle = '#f8fafc';
+          ctx.fillText(col.name, bx, by + 62);
+        }
+      });
+
+      ctx.font = '800 22px Menlo, monospace';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('5 CALLS  ·  ~6 SEC  ·  REAL POSITION FIRST', rx, 825);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderS3Crest(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      const p = st / sc.duration;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 两侧对称辩论殿堂立柱（纵深推进）
+      const camZ = -120 + easeInOutCubic(p) * 140;
+      for (let i = 0; i < 6; i++) {
+        const z = 540 + i * 190;
+        for (const side of [-1, 1]) {
+          const base = project(side * 430, 0, z, camZ, 26);
+          const top = project(side * 430, 210, z, camZ, 26);
+          if (!base || !top) continue;
+          const bw = 24 * base.scale;
+          const g = ctx.createLinearGradient(base.px - bw / 2, 0, base.px + bw / 2, 0);
+          g.addColorStop(0, '#121826');
+          g.addColorStop(0.5, '#2b3347');
+          g.addColorStop(1, 'rgba(230,184,92,0.75)');
+          ctx.fillStyle = g;
+          ctx.fillRect(base.px - bw / 2, top.py, bw, base.py - top.py);
+        }
+      }
+
+      // 中心黄海金光倒影池 + 旋转精密罗盘环
+      const rise = easeOutBack(clamp(st / 1.35, 0, 1));
+      const cy = 435 - (1 - clamp(st / 1.35, 0, 1)) * 45;
+      drawGroundPool(CX, 765, 520 * clamp(rise, 0.5, 1.1), 92, '230,184,92', 1.15);
+
+      ctx.save();
+      ctx.translate(CX, cy);
+      for (const ring of [
+        { r: 228, spd: 0.28, dash: [16, 12], col: 'rgba(230,184,92,0.55)', w: 2 },
+        { r: 274, spd: -0.20, dash: [4, 14], col: 'rgba(252,226,166,0.34)', w: 1.5 },
+        { r: 324, spd: 0.14, dash: [40, 22], col: 'rgba(56,189,248,0.22)', w: 1.2 },
+      ]) {
+        ctx.save();
+        ctx.rotate(st * ring.spd);
+        ctx.setLineDash(ring.dash);
+        ctx.strokeStyle = ring.col;
+        ctx.lineWidth = ring.w;
+        ctx.beginPath(); ctx.arc(0, 0, ring.r * clamp(rise, 0.4, 1.05), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.setLineDash([]);
+
+      // 真实生成的高清拉丝香槟金「黄联辩论徽章」
+      const sz = 410 * clamp(rise, 0.5, 1.04);
+      ctx.drawImage(logoStamp, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+
+      // 宏大标题浮现
+      const ta = easeOutCubic(clamp((st - 1.1) / 0.9, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * ta;
+      ctx.textAlign = 'center';
+      ctx.font = '900 72px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(230,184,92,0.45)'; ctx.shadowBlur = 26;
+      ctx.fillText('辩论 Agent · BIANLUN IC', CX, 770);
+      ctx.shadowBlur = 0;
+
+      ctx.font = '600 24px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#fce2a6';
+      ctx.fillText('青岛胶东「黄联」辩论赛制  ×  华尔街私人 5 秒持仓投委会', CX, 828);
+
+      ctx.font = '700 16px Menlo, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('ESTABLISH   ·   CROSS-EXAMINE   ·   RISK VETO   ·   VERDICT', CX, 874);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderS4Quant(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 左侧大玻璃面板：45 日真实轨迹 + 金色成本虚线 + 红色硬止损线
+      const px = 96, py = 185, pw = 1140, ph = 690;
+      const pIn = easeOutCubic(clamp(st / 0.8, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * pIn;
+      roundRect(px, py, pw, ph, 14);
+      ctx.fillStyle = 'rgba(9, 14, 26, 0.90)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(230, 184, 92, 0.42)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#e6b85c';
+      ctx.fillText('REAL HOLDING SNAPSHOT // 真实持仓与 45 日历史轨迹', px + 36, py + 44);
+      ctx.font = '800 32px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('中芯国际 (688981)   现价 91.80   成本 95.40   实持 35%', px + 36, py + 88);
+
+      // 绘图区域
+      const cx0 = px + 68, cy0 = py + 130, cw = pw - 110, ch = 460;
+      const minV = 72, maxV = 98;
+      const mapX = (i) => cx0 + (i / (REAL_SERIES.length - 1)) * cw;
+      const mapY = (v) => cy0 + ch - ((v - minV) / (maxV - minV)) * ch;
+
+      // 横向刻度网格
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+      for (const gv of [75, 80, 85, 90, 95]) {
+        const yy = mapY(gv);
+        ctx.beginPath(); ctx.moveTo(cx0, yy); ctx.lineTo(cx0 + cw, yy); ctx.stroke();
+        ctx.font = '600 13px Menlo, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+        ctx.fillText(gv.toFixed(0), cx0 - 12, yy + 5);
+      }
+
+      // 逐点绘制真实 45 日收盘线 + 渐变面积
+      const drawP = easeOutCubic(clamp((st - 0.5) / 2.6, 0, 1));
+      const cnt = Math.max(2, Math.floor(drawP * REAL_SERIES.length));
+      ctx.beginPath();
+      for (let i = 0; i < cnt; i++) {
+        const x = mapX(i), y = mapY(REAL_SERIES[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5;
+      ctx.shadowColor = 'rgba(239,68,68,0.55)'; ctx.shadowBlur = 12;
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      // 面积填充
+      ctx.lineTo(mapX(cnt - 1), cy0 + ch);
+      ctx.lineTo(mapX(0), cy0 + ch);
+      ctx.closePath();
+      const areaG = ctx.createLinearGradient(0, cy0, 0, cy0 + ch);
+      areaG.addColorStop(0, 'rgba(239,68,68,0.22)');
+      areaG.addColorStop(1, 'rgba(239,68,68,0.0)');
+      ctx.fillStyle = areaG; ctx.fill();
+
+      // MA20 冰青均线
+      ctx.beginPath();
+      for (let i = 19; i < cnt; i++) {
+        let sum = 0; for (let k = i - 19; k <= i; k++) sum += REAL_SERIES[k];
+        const x = mapX(i), y = mapY(sum / 20);
+        if (i === 19) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2; ctx.stroke();
+
+      // 激光标出个人成本虚线 (95.40) 与 硬止损红线 (87.77)
+      const lineP = easeOutCubic(clamp((st - 2.4) / 1.1, 0, 1));
+      if (lineP > 0) {
+        const costY = mapY(95.4);
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = '#e6b85c'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(cx0, costY); ctx.lineTo(cx0 + cw * lineP, costY); ctx.stroke();
+
+        const stopY = mapY(87.77);
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cx0, stopY); ctx.lineTo(cx0 + cw * lineP, stopY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (lineP > 0.4) {
+          ctx.textAlign = 'right';
+          ctx.font = '800 16px Menlo, monospace';
+          ctx.fillStyle = '#fce2a6';
+          ctx.fillText('我的成本  95.40', cx0 + cw - 8, costY - 10);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText('个人硬止损  87.77 (-8%)', cx0 + cw - 8, stopY + 22);
+        }
+      }
+
+      // 底部来源条
+      ctx.textAlign = 'left';
+      ctx.font = '600 15px Menlo, monospace'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText('SUPPORT 86.00   |   RESISTANCE 94.80   |   VOLATILITY 31.64%   |   0-TOKEN ENGINE', px + 36, py + ph - 28);
+      ctx.restore();
+
+      // 右侧 4 块 0-Token 量化预检仪表卡
+      const cards = [
+        { k: 'UNREALIZED P&L // 实时浮盈亏', v: '-3.77%', sub: '成本 95.40 → 现价 91.80', col: '#10b981', warn: false, d: 1.4 },
+        { k: 'KELLY CAP // 凯利安全上限', v: '35% / ≤23%', sub: '⚠️ 已超配 +12%，触发风控预警', col: '#ef4444', warn: true, d: 2.2 },
+        { k: 'TEMPORAL T+5 // 同形态胜率', v: '43%', sub: '历史 23 窗口中位 -0.46%', col: '#e6b85c', warn: false, d: 3.0 },
+        { k: 'TEMPORAL T+20 // 同形态胜率', v: '74%', sub: '中位收益 +2.88% · 最大下探 -8.5%', col: '#fce2a6', warn: false, d: 3.8 },
+      ];
+      cards.forEach((c, idx) => {
+        const ca = easeOutCubic(clamp((st - c.d) / 0.65, 0, 1));
+        if (ca <= 0) return;
+        const bx = 1272, by = 185 + idx * 178 + (1 - ca) * 26, bw = 552, bh = 154;
+        ctx.save();
+        ctx.globalAlpha = alpha * ca;
+        roundRect(bx, by, bw, bh, 12);
+        ctx.fillStyle = c.warn ? 'rgba(65, 14, 22, 0.86)' : 'rgba(11, 16, 29, 0.90)';
+        ctx.fill();
+        ctx.strokeStyle = c.warn ? '#ef4444' : 'rgba(230, 184, 92, 0.34)';
+        ctx.lineWidth = c.warn ? 2.2 : 1.4;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.font = '700 14px Menlo, monospace'; ctx.fillStyle = '#94a3b8';
+        ctx.fillText(c.k, bx + 26, by + 36);
+        ctx.font = '900 46px Menlo, monospace'; ctx.fillStyle = c.col;
+        ctx.fillText(c.v, bx + 26, by + 96);
+        ctx.font = '600 16px "PingFang SC", sans-serif'; ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(c.sub, bx + 26, by + 132);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function renderS5Arena(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 动态多空拔河指数随交锋实时摇摆！
+      const bullScore = st < 2.8 ? lerp(50, 66, easeOutCubic(st / 2.8))
+        : st < 5.5 ? lerp(66, 40, easeInOutCubic((st - 2.8) / 2.7))
+        : lerp(40, 48, easeInOutCubic((st - 5.5) / 2.5));
+
+      // 顶部多空拔河天平
+      const tx = 260, ty = 195, tw = 1400;
+      ctx.font = '800 22px Menlo, monospace';
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ef4444';
+      ctx.fillText(`正方 · 多头进攻  ${Math.round(bullScore)}%`, tx, ty - 16);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#10b981';
+      ctx.fillText(`${100 - Math.round(bullScore)}%  反方 · 空头拆台`, tx + tw, ty - 16);
+
+      const tg = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+      tg.addColorStop(0, '#ef4444'); tg.addColorStop(0.5, '#e6b85c'); tg.addColorStop(1, '#10b981');
+      roundRect(tx, ty, tw, 16, 8);
+      ctx.fillStyle = tg; ctx.fill();
+
+      const mx = tx + (bullScore / 100) * tw;
+      ctx.save();
+      ctx.translate(mx, ty + 8); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#e6b85c'; ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(230,184,92,0.95)'; ctx.shadowBlur = 20;
+      ctx.fillRect(-13, -13, 26, 26); ctx.strokeRect(-13, -13, 26, 26);
+      ctx.restore();
+
+      // 左侧：正方一辩 · 多头进攻手（红金立柱卡）
+      const bullIn = easeOutCubic(clamp((st - 0.5) / 0.8, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * bullIn;
+      const bx = 96 - (1 - bullIn) * 40, by = 270, bw = 640, bh = 420;
+      roundRect(bx, by, bw, bh, 12);
+      ctx.fillStyle = 'rgba(42, 12, 18, 0.84)'; ctx.fill();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(bx, by, 6, bh);
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#fca5a5';
+      ctx.fillText('STEP 01 · PARALLEL // 正方一辩', bx + 32, by + 44);
+      ctx.font = '900 34px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('多头进攻手', bx + 32, by + 92);
+
+      const bullPts = [
+        '1. 现价 91.80 紧贴 20 日强支撑 86.00，赔率不对称',
+        '2. 历史同形态 23 样本：T+20 胜率高达 74%',
+        '3. 成熟制程稼动率回升 90%，国产算力催化未证伪',
+        '▸ 警告：此时在支撑位盲目割肉，极易卖在主升前夕',
+      ];
+      bullPts.forEach((line, i) => {
+        const la = easeOutCubic(clamp((st - 1.2 - i * 0.45) / 0.45, 0, 1));
+        ctx.globalAlpha = alpha * bullIn * la;
+        ctx.font = i === 3 ? '700 20px "PingFang SC", sans-serif' : '500 21px "PingFang SC", sans-serif';
+        ctx.fillStyle = i === 3 ? '#fce2a6' : '#f1f5f9';
+        ctx.fillText(line, bx + 32, by + 162 + i * 62);
+      });
+      ctx.restore();
+
+      // 右侧：反方一辩 · 空头拆台手（翠绿冷光立柱卡）
+      const bearIn = easeOutCubic(clamp((st - 2.0) / 0.8, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * bearIn;
+      const rx = 1184 + (1 - bearIn) * 40, ry = 270, rw = 640, rh = 420;
+      roundRect(rx, ry, rw, rh, 12);
+      ctx.fillStyle = 'rgba(8, 34, 28, 0.84)'; ctx.fill();
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#10b981'; ctx.fillRect(rx + rw - 6, ry, 6, rh);
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#6ee7b7';
+      ctx.fillText('STEP 02 · PARALLEL // 反方一辩', rx + 32, ry + 44);
+      ctx.font = '900 34px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('空头拆台手', rx + 32, ry + 92);
+
+      const bearPts = [
+        '1. 年化波动率 31.64% + 静态 PE 148x，折旧承压',
+        '2. 逼近前高压力 94.80，量能萎缩极易急撤 12%+',
+        '3. 账户已实持 35% 超配重仓，浮亏放大心理波动',
+        '▸ 警告：拿历史胜率赌重仓，一次黑天鹅即吞噬利润',
+      ];
+      bearPts.forEach((line, i) => {
+        const la = easeOutCubic(clamp((st - 2.6 - i * 0.45) / 0.45, 0, 1));
+        ctx.globalAlpha = alpha * bearIn * la;
+        ctx.font = i === 3 ? '700 20px "PingFang SC", sans-serif' : '500 21px "PingFang SC", sans-serif';
+        ctx.fillStyle = i === 3 ? '#6ee7b7' : '#f1f5f9';
+        ctx.fillText(line, rx + 32, ry + 162 + i * 62);
+      });
+      ctx.restore();
+
+      // 中央能量光球与光束对撞 + 自由辩论交叉质询台
+      const clashIn = easeOutCubic(clamp((st - 4.8) / 0.9, 0, 1));
+      drawOrb(CX, 480, 30 + clashIn * 14, 'gold', 0.95);
+      drawGroundPool(CX, 840, 440, 68, '230,184,92', 0.85);
+
+      if (clashIn > 0) {
+        // 左右对撞射线
+        ctx.save();
+        ctx.globalAlpha = alpha * clashIn;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(736, 480); ctx.lineTo(CX - 34, 480); ctx.stroke();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(1184, 480); ctx.lineTo(CX + 34, 480); ctx.stroke();
+
+        // 下方交叉质询金框
+        const qx = 260, qy = 735, qw = 1400, qh = 165;
+        roundRect(qx, qy, qw, qh, 12);
+        ctx.fillStyle = 'rgba(16, 18, 28, 0.94)'; ctx.fill();
+        ctx.strokeStyle = '#e6b85c'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#e6b85c';
+        ctx.fillText('STEP 03 · CROSS-EXAMINATION // 自由辩论 · 唯一核心分歧直撞', CX, qy + 38);
+        ctx.font = '800 28px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+        ctx.fillText('「 86.00 支撑位究竟是缩量洗盘底，还是量能退潮前的中继平台？」', CX, qy + 92);
+        ctx.font = '600 20px "PingFang SC", sans-serif'; ctx.fillStyle = '#fce2a6';
+        ctx.fillText('结论：轻仓试错看赔率成立，但 35% 重仓下必须先降波动暴露，再谈向上空间。', CX, qy + 136);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderS6Veto(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 暗黑巨盾背景光晕
+      const slamT = clamp((st - 4.4) / 0.42, 0, 1);
+      const slammed = slamT > 0;
+      drawGroundPool(CX, 815, 580, 95, slammed ? '239,68,68' : '56,189,248', 1.1);
+
+      // 中央风控审计仪面板
+      const px = 220, py = 205, pw = 1480, ph = 640;
+      roundRect(px, py, pw, ph, 16);
+      ctx.fillStyle = 'rgba(9, 13, 24, 0.92)'; ctx.fill();
+      ctx.strokeStyle = slammed ? 'rgba(239, 68, 68, 0.78)' : 'rgba(56, 189, 248, 0.48)';
+      ctx.lineWidth = slammed ? 2.6 : 1.8; ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 16px Menlo, monospace'; ctx.fillStyle = '#38bdf8';
+      ctx.fillText('STEP 04 · CHIEF RISK OFFICER // 不可被大模型幻觉绕过的硬代码护栏', px + 48, py + 52);
+      ctx.font = '900 38px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('仓位边界与止损红线实时审计', px + 48, py + 104);
+
+      // 动态对比进度条：实持仓位 35% 撞穿 凯利上限 23%
+      const barP = easeOutCubic(clamp((st - 0.8) / 2.2, 0, 1));
+      const bx = px + 48, by = py + 175, bw = pw - 96;
+      const capX = bx + (23 / 50) * bw;
+      const posW = (35 / 50) * bw * barP;
+
+      ctx.font = '700 18px Menlo, monospace'; ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('USER ACTUAL POSITION (实持仓位) vs KELLY SAFETY CAP (凯利安全上限)', bx, by - 16);
+
+      roundRect(bx, by, bw, 46, 8);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)'; ctx.fill();
+
+      roundRect(bx, by, posW, 46, 8);
+      const fillG = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      fillG.addColorStop(0, '#38bdf8');
+      fillG.addColorStop(0.45, '#e6b85c');
+      fillG.addColorStop(0.48, '#ef4444');
+      fillG.addColorStop(1, '#dc2626');
+      ctx.fillStyle = fillG; ctx.fill();
+
+      // 凯利红线标尺
+      ctx.strokeStyle = '#fce2a6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(capX, by - 14); ctx.lineTo(capX, by + 62); ctx.stroke();
+      ctx.font = '800 18px Menlo, monospace'; ctx.fillStyle = '#fce2a6'; ctx.textAlign = 'center';
+      ctx.fillText('KELLY CAP 23%', capX, by + 84);
+
+      ctx.textAlign = 'right'; ctx.font = '900 26px Menlo, monospace'; ctx.fillStyle = '#fecaca';
+      ctx.fillText(`${Math.round(35 * barP)}%`, Math.max(bx + 70, bx + posW - 14), by + 32);
+
+      // 6 道硬代码护栏矩阵
+      const rules = [
+        { id: 'risk-veto',        zh: '首席风控一票否决',   hit: true },
+        { id: 'position-cap',     zh: '真实仓位超配刹车',   hit: true },
+        { id: 'stop-loss-breach', zh: '击穿止损禁补仓',     hit: false },
+        { id: 'high-vol-cap',     zh: '高波动置信度封顶',   hit: false },
+        { id: 'low-conf-downgrade', zh: '低置信极端降档',   hit: false },
+        { id: 'system-note',      zh: '深回撤硬风险提示',   hit: false },
+      ];
+      rules.forEach((r, idx) => {
+        const rx = bx + (idx % 3) * 470;
+        const ry = py + 315 + Math.floor(idx / 3) * 112;
+        const active = r.hit && slammed;
+        roundRect(rx, ry, 444, 88, 8);
+        ctx.fillStyle = active ? 'rgba(239, 68, 68, 0.18)' : 'rgba(15, 23, 42, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = active ? '#ef4444' : 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = active ? 2 : 1; ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = active ? '#fca5a5' : '#64748b';
+        ctx.fillText(r.id.toUpperCase(), rx + 22, ry + 34);
+        ctx.font = '700 21px "PingFang SC", sans-serif'; ctx.fillStyle = active ? '#ffffff' : '#94a3b8';
+        ctx.fillText(r.zh, rx + 22, ry + 68);
+        if (active) {
+          ctx.textAlign = 'right'; ctx.font = '800 14px Menlo, monospace'; ctx.fillStyle = '#ef4444';
+          ctx.fillText('TRIGGERED', rx + 422, ry + 34);
+        }
+      });
+
+      // 评级被强行从 增持 -> 持有 降档指示
+      ctx.textAlign = 'left';
+      ctx.font = '700 22px "PingFang SC", sans-serif'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText('模型初判：增持   ──▶   护栏强刹终判：', bx, py + ph - 38);
+      ctx.font = '900 30px "PingFang SC", sans-serif'; ctx.fillStyle = '#fce2a6';
+      ctx.fillText('持有（锁定加仓权限）', bx + 420, py + ph - 36);
+
+      // 震撼红色 RISK VETO 印章重击砸落（精准同步音频重低音！）
+      if (slammed) {
+        const sScale = lerp(2.15, 1.0, easeOutCubic(slamT));
+        const ringR = 140 + easeOutCubic(clamp((st - 4.4) / 1.2, 0, 1)) * 320;
+        const ringA = 1 - clamp((st - 4.4) / 1.2, 0, 1);
+
+        ctx.save();
+        ctx.translate(1280, 345);
+        if (ringA > 0) {
+          ctx.strokeStyle = `rgba(239, 68, 68, ${ringA * 0.7})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.rotate(-0.13);
+        ctx.scale(sScale, sScale);
+        roundRect(-245, -62, 490, 124, 10);
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.24)'; ctx.fill();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+        ctx.shadowColor = 'rgba(239, 68, 68, 0.85)'; ctx.shadowBlur = 28;
+        ctx.stroke(); ctx.shadowBlur = 0;
+
+        ctx.textAlign = 'center';
+        ctx.font = '900 38px Menlo, monospace'; ctx.fillStyle = '#fecaca';
+        ctx.fillText('RISK VETO · 风控强刹', 0, 14);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderS7Card(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      const pIn = easeOutCubic(clamp(st / 0.85, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha * pIn;
+
+      drawGroundPool(CX, 875, 720, 82, '230,184,92', 0.9);
+
+      // 左侧：华尔街终端「明日开盘行动卡」
+      const cx = 96, cy = 185, cw = 990, ch = 690;
+      roundRect(cx, cy, cw, ch, 14);
+      ctx.fillStyle = 'rgba(10, 14, 26, 0.95)'; ctx.fill();
+      ctx.strokeStyle = '#e6b85c'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = '#e6b85c'; ctx.fillRect(cx, cy, cw, 5);
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#e6b85c';
+      ctx.fillText('STEP 05 · CHAIRMAN VERDICT // 明日开盘行动卡', cx + 40, cy + 48);
+
+      ctx.font = '900 58px "PingFang SC", sans-serif'; ctx.fillStyle = '#fce2a6';
+      ctx.fillText('持有', cx + 40, cy + 122);
+      ctx.font = '700 24px Menlo, monospace'; ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('置信度 74%   ·   多空指数 48/100   ·   5 CALLS', cx + 188, cy + 114);
+
+      // 明日动作金条
+      roundRect(cx + 40, cy + 158, cw - 80, 72, 8);
+      ctx.fillStyle = 'rgba(230, 184, 92, 0.14)'; ctx.fill();
+      ctx.fillStyle = '#e6b85c'; ctx.fillRect(cx + 40, cy + 158, 5, 72);
+      ctx.font = '800 24px "PingFang SC", sans-serif'; ctx.fillStyle = '#fffbeb';
+      ctx.fillText('明日开盘动作：反抽 94.80 附近分批降仓至 ≤23%，严守 87.77 止损', cx + 66, cy + 203);
+
+      // 4 格执行参数
+      const metrics = [
+        { k: '合理关注区间', v: '86.00 – 90.88', c: '#f8fafc' },
+        { k: '硬止损价位',   v: '87.77',         c: '#fca5a5' },
+        { k: '分批止盈目标', v: '97.64',         c: '#6ee7b7' },
+        { k: '单票仓位上限', v: '≤ 23%',         c: '#fce2a6' },
+      ];
+      metrics.forEach((m, i) => {
+        const mx = cx + 40 + (i % 2) * 462;
+        const my = cy + 258 + Math.floor(i / 2) * 124;
+        roundRect(mx, my, 444, 104, 8);
+        ctx.fillStyle = 'rgba(5, 8, 16, 0.86)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(230, 184, 92, 0.25)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#94a3b8';
+        ctx.fillText(m.k, mx + 24, my + 36);
+        ctx.font = '900 34px Menlo, monospace'; ctx.fillStyle = m.c;
+        ctx.fillText(m.v, mx + 24, my + 82);
+      });
+
+      // 底部生态集成与导出胶囊
+      const pills = ['TokenPay 微支付归因', '1200×675 PNG 决策卡', 'Markdown 交接包', '个人 Agent JSON'];
+      pills.forEach((txt, i) => {
+        const px = cx + 40 + i * 232;
+        roundRect(px, cy + 548, 218, 46, 6);
+        ctx.fillStyle = 'rgba(230, 184, 92, 0.12)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(230, 184, 92, 0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.font = '700 15px "PingFang SC", sans-serif'; ctx.fillStyle = '#fce2a6';
+        ctx.fillText(txt, px + 109, cy + 577);
+      });
+
+      ctx.textAlign = 'left'; ctx.font = '600 16px "PingFang SC", sans-serif'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText('失效条件：若收盘连续两日跌破 87.77 或核心催化证伪，本决策立即作废。', cx + 40, cy + 644);
+
+      // 右侧：T+5 / T+20 三情景发光发散扇形图
+      const sx = 1126, sy = 185, sw = 698, sh = 690;
+      roundRect(sx, sy, sw, sh, 14);
+      ctx.fillStyle = 'rgba(10, 14, 26, 0.90)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)'; ctx.lineWidth = 1.4; ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 15px Menlo, monospace'; ctx.fillStyle = '#e6b85c';
+      ctx.fillText('SCENARIO DIVERGENCE // T+5 / T+20 情景推演', sx + 34, sy + 48);
+      ctx.font = '800 28px "PingFang SC", sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('从现价 91.80 出发的三条未来路径', sx + 34, sy + 92);
+
+      const fanP = easeOutCubic(clamp((st - 0.9) / 1.5, 0, 1));
+      const ox = sx + 84, oy = sy + 390;
+      const branches = [
+        { name: '乐观突破', prob: '28%', target: '99.54', trigger: '放量站稳 94.80 压力位', ty: sy + 205, col: '#ef4444' },
+        { name: '基准震荡', prob: '45%', target: '86.0 – 94.8', trigger: '围绕 MA20 区间换手消化', ty: sy + 390, col: '#e6b85c' },
+        { name: '破位风控', prob: '27%', target: '79.98', trigger: '击穿 86.00 支撑立即减仓', ty: sy + 575, col: '#10b981' },
+      ];
+      drawOrb(ox, oy, 14, 'gold', 1);
+      branches.forEach((b) => {
+        const ex = ox + 210 * fanP;
+        const ey = lerp(oy, b.ty, fanP);
+        ctx.strokeStyle = b.col; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.quadraticCurveTo(ox + 95 * fanP, b.ty, ex, ey); ctx.stroke();
+        if (fanP > 0.65) {
+          const ba = clamp((fanP - 0.65) / 0.35, 0, 1);
+          ctx.save(); ctx.globalAlpha = alpha * pIn * ba;
+          roundRect(sx + 305, b.ty - 52, 360, 108, 8);
+          ctx.fillStyle = 'rgba(5, 8, 16, 0.88)'; ctx.fill();
+          ctx.strokeStyle = b.col; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.font = '800 20px "PingFang SC", sans-serif'; ctx.fillStyle = b.col;
+          ctx.fillText(`${b.name}   ${b.prob}`, sx + 325, b.ty - 18);
+          ctx.font = '900 26px Menlo, monospace'; ctx.fillStyle = '#ffffff';
+          ctx.fillText(b.target, sx + 325, b.ty + 16);
+          ctx.font = '500 15px "PingFang SC", sans-serif'; ctx.fillStyle = '#94a3b8';
+          ctx.fillText(b.trigger, sx + 325, b.ty + 44);
+          ctx.restore();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function renderS8Finale(t, sc, alpha) {
+      const st = clamp(t - sc.start, 0, sc.duration);
+      const enter = easeOutCubic(clamp(st / 1.1, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 远景极简暗黑金融天际线剪影
+      const bld = [-760, -580, -420, -250, 250, 420, 590, 760];
+      const bh = [210, 290, 240, 340, 320, 250, 300, 190];
+      for (let i = 0; i < bld.length; i++) {
+        const bx = CX + bld[i], h = bh[i];
+        ctx.fillStyle = 'rgba(13, 18, 30, 0.65)';
+        ctx.fillRect(bx - 52, HORIZON_Y - h, 104, h);
+        ctx.strokeStyle = 'rgba(230, 184, 92, 0.14)'; ctx.lineWidth = 1;
+        ctx.strokeRect(bx - 52, HORIZON_Y - h, 104, h);
+      }
+
+      // 中心辉煌黄联辩论徽章 + 金光倒影
+      drawGroundPool(CX, 730, 560, 96, '230,184,92', 1.25);
+      const sz = 360 * (0.86 + 0.14 * enter);
+      ctx.drawImage(logoStamp, CX - sz / 2, 360 - sz / 2, sz, sz);
+
+      ctx.textAlign = 'center';
+      ctx.font = '900 70px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(230,184,92,0.5)'; ctx.shadowBlur = 24;
+      ctx.fillText('辩论 Agent · BIANLUN IC', CX, 665);
+      ctx.shadowBlur = 0;
+
+      ctx.font = '600 28px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#fce2a6';
+      ctx.fillText('不替你喊单 · 只帮你在扣动扳机前，看清每一次下注的代价', CX, 734);
+
+      ctx.font = '700 18px Menlo, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('GITHUB.COM/XIAO44119-SKETCH/BIANLUN-AGENT   ·   HACKFLOWS S1', CX, 804);
+
+      ctx.restore();
+    }
+
+    const RENDERERS = {
+      s1_pain: renderS1Pain,
+      s2_flaw: renderS2Flaw,
+      s3_crest: renderS3Crest,
+      s4_quant: renderS4Quant,
+      s5_arena: renderS5Arena,
+      s6_veto: renderS6Veto,
+      s7_card: renderS7Card,
+      s8_finale: renderS8Finale,
+    };
+
+    window.renderFrame = function (t) {
+      t = clamp(t, 0, DURATION);
+      const activeScene = SCENES.find((s) => t >= s.start && t <= s.end) || SCENES[SCENES.length - 1];
+      const waveBoost = activeScene.id === 's3_crest' || activeScene.id === 's8_finale' ? 1.0 : 0.25;
+
+      drawUniverseBase(t, waveBoost);
+
+      for (const sc of SCENES) {
+        const a = sceneEnvelope(t, sc);
+        if (a <= 0.005) continue;
+        const fn = RENDERERS[sc.id];
+        if (fn) fn(t, sc, a);
+        drawChapterHeader(sc, clamp(t - sc.start, 0, sc.duration), a);
+      }
+
+      // 电影暗角（干净包裹画面，绝不加任何底部硬字幕！）
+      const vig = ctx.createRadialGradient(CX, H / 2, H * 0.42, CX, H / 2, W * 0.68);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(2,3,6,0.58)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    };
+
+    // 交互式时间轴预览控制（非渲染模式可用）
+    const slider = document.getElementById('slider');
+    const timeLabel = document.getElementById('timeLabel');
+    const btnPlay = document.getElementById('btnPlay');
+    slider.max = String(DURATION);
+
+    let playing = false, curT = 0, lastMs = 0;
+    function tick(ms) {
+      if (playing) {
+        if (lastMs) curT += (ms - lastMs) / 1000;
+        if (curT >= DURATION) { curT = 0; }
+        slider.value = String(curT);
+        timeLabel.textContent = `${curT.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+        window.renderFrame(curT);
+      }
+      lastMs = ms;
+      requestAnimationFrame(tick);
+    }
+    btnPlay.addEventListener('click', () => {
+      playing = !playing;
+      lastMs = performance.now();
+      btnPlay.textContent = playing ? 'PAUSE' : 'PLAY';
+    });
+    slider.addEventListener('input', () => {
+      curT = Number(slider.value);
+      timeLabel.textContent = `${curT.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+      window.renderFrame(curT);
+    });
+
+    window.renderFrame(0);
+    window.__ready = true;
+    if (!isRender) requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

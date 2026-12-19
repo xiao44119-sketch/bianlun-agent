@@ -162,8 +162,19 @@ async def synth_all_clips():
 
     for si, li, text, mp3_path, wav_path in tasks:
         if not wav_path.exists():
-            comm = edge_tts.Communicate(text, VOICE, rate=RATE)
-            await comm.save(str(mp3_path))
+            last_err = None
+            for attempt in range(4):
+                try:
+                    proxy = None if attempt % 2 == 0 else (os.environ.get("HTTPS_PROXY") or "http://127.0.0.1:7897")
+                    comm = edge_tts.Communicate(text, VOICE, rate=RATE, proxy=proxy)
+                    await comm.save(str(mp3_path))
+                    last_err = None
+                    break
+                except Exception as e:
+                    last_err = e
+                    await asyncio.sleep(1.2)
+            if last_err is not None:
+                raise last_err
             # 转 48kHz 单声道并裁掉首尾多余静音（保留极自然呼吸）
             subprocess.check_call(
                 [
@@ -422,6 +433,10 @@ def main():
         "scenes": scenes_meta,
     }
     (OUT_DIR / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT_DIR / "timeline.js").write_text(
+        "window.TIMELINE = " + json.dumps(timeline, ensure_ascii=False, indent=2) + ";\n",
+        encoding="utf-8",
+    )
     (OUT_DIR / "subtitles.json").write_text(json.dumps(subtitles, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # 写出标准 SRT 字幕文件（供剪映/B站/YouTube 外挂，绝不烧录硬字幕进视频画面！）

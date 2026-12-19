@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Badge, Grid, Group, Paper, Stack, Text } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import type { EChartsOption } from 'echarts'
 import { buildCustomStock, defaultHoldingForStock, stocks } from '../../data/stocks'
 import { computeHoldingMetrics, computeIndicators, ma } from '../../agent/indicators'
+import { resolveUserQuery } from '../../agent/queryResolver'
 import type { HoldingPosition, Stock } from '../../types'
 import { HoldingDiagnosticBar } from './HoldingDiagnosticBar'
 import { DebateBoard } from './DebateBoard'
@@ -41,6 +43,23 @@ export function Dashboard({ demoNonce }: DashboardProps) {
     setStock(buildCustomStock({ code, name, currentPrice: price, customNews }))
   }
 
+  const handleSubmitFreeQuery = (query: string) => {
+    const resolved = resolveUserQuery(query)
+    setStock(resolved.stock)
+    setHolding(resolved.holding)
+    notifications.show({
+      color: resolved.intent === 'research' ? 'cyan' : 'gold',
+      title: `已锁定「${resolved.matchedLabel}」`,
+      message: '投委会正在针对你的提问即刻开庭辩论…',
+    })
+    setLaunchToken((n) => n + 1)
+    setTimeout(() => {
+      document.getElementById('debate-arena-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 120)
+  }
+
+  const isResearchMode = holding.intent === 'research' || holding.positionPct <= 0
+
   const lineOption = useMemo<EChartsOption>(() => {
     const ma5 = ma(stock.series, 5)
     const ma20 = ma(stock.series, 20)
@@ -71,8 +90,24 @@ export function Dashboard({ demoNonce }: DashboardProps) {
       yAxis: {
         type: 'value',
         scale: true,
-        min: (v) => Number((Math.min(v.min, holdingMetrics.stopLossPrice, holding.costPrice) * 0.985).toFixed(2)),
-        max: (v) => Number((Math.max(v.max, holding.costPrice, holdingMetrics.stopLossPrice) * 1.015).toFixed(2)),
+        min: (v) =>
+          Number(
+            (
+              Math.min(
+                v.min,
+                isResearchMode ? indicators.supportLevel : Math.min(holdingMetrics.stopLossPrice, holding.costPrice),
+              ) * 0.985
+            ).toFixed(2),
+          ),
+        max: (v) =>
+          Number(
+            (
+              Math.max(
+                v.max,
+                isResearchMode ? indicators.resistanceLevel : Math.max(holding.costPrice, holdingMetrics.stopLossPrice),
+              ) * 1.015
+            ).toFixed(2),
+          ),
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.08)' } },
         axisLabel: { color: '#94a3b8', fontSize: 10 },
       },
@@ -89,18 +124,31 @@ export function Dashboard({ demoNonce }: DashboardProps) {
             symbol: 'none',
             silent: true,
             label: { fontSize: 10, fontFamily: 'monospace' },
-            data: [
-              {
-                yAxis: holding.costPrice,
-                label: { formatter: `我的成本 ${holding.costPrice.toFixed(2)}`, color: '#fce2a6' },
-                lineStyle: { type: 'dashed', width: 1.4, color: '#e6b85c' },
-              },
-              {
-                yAxis: holdingMetrics.stopLossPrice,
-                label: { formatter: `硬止损 ${holdingMetrics.stopLossPrice.toFixed(2)}`, color: '#fca5a5' },
-                lineStyle: { type: 'dotted', width: 1.6, color: '#ef4444' },
-              },
-            ],
+            data: isResearchMode
+              ? [
+                  {
+                    yAxis: indicators.resistanceLevel,
+                    label: { formatter: `20日压力 ${indicators.resistanceLevel.toFixed(2)}`, color: '#fce2a6' },
+                    lineStyle: { type: 'dashed', width: 1.4, color: '#e6b85c' },
+                  },
+                  {
+                    yAxis: indicators.supportLevel,
+                    label: { formatter: `20日支撑 ${indicators.supportLevel.toFixed(2)}`, color: '#7dd3fc' },
+                    lineStyle: { type: 'dotted', width: 1.5, color: '#38bdf8' },
+                  },
+                ]
+              : [
+                  {
+                    yAxis: holding.costPrice,
+                    label: { formatter: `我的成本 ${holding.costPrice.toFixed(2)}`, color: '#fce2a6' },
+                    lineStyle: { type: 'dashed', width: 1.4, color: '#e6b85c' },
+                  },
+                  {
+                    yAxis: holdingMetrics.stopLossPrice,
+                    label: { formatter: `硬止损 ${holdingMetrics.stopLossPrice.toFixed(2)}`, color: '#fca5a5' },
+                    lineStyle: { type: 'dotted', width: 1.6, color: '#ef4444' },
+                  },
+                ],
           },
         },
         {
@@ -121,7 +169,7 @@ export function Dashboard({ demoNonce }: DashboardProps) {
         },
       ],
     }
-  }, [stock, holding.costPrice, holdingMetrics.stopLossPrice])
+  }, [stock, holding.costPrice, holdingMetrics.stopLossPrice, isResearchMode, indicators.supportLevel, indicators.resistanceLevel])
 
   const analog = indicators.temporalAnalog
 
@@ -137,10 +185,11 @@ export function Dashboard({ demoNonce }: DashboardProps) {
         onSelectPreset={handleSelectPreset}
         onChangeHolding={setHolding}
         onApplyCustomStock={handleApplyCustomStock}
+        onSubmitFreeQuery={handleSubmitFreeQuery}
         onLaunchDebate={() => setLaunchToken((n) => n + 1)}
       />
 
-      <Grid gap="lg" align="flex-start">
+      <Grid id="debate-arena-anchor" gap="lg" align="flex-start">
         {/* 左栏（核心主战场）：5 步异构投委会辩论剧场 + 拔河天平 + 明日开盘行动卡 */}
         <Grid.Col span={{ base: 12, lg: 7 }}>
           <DebateBoard

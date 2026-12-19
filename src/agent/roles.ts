@@ -39,24 +39,30 @@ export const roles: Role[] = [
     role: '多头进攻手',
     phase: 'debate',
     reads: [],
-    buildPrompt: (s, brief) =>
-      `${brief}\n\n你是「多头进攻手」（买方进攻派）。请针对 ${s.name} 输出 3 条极高密度看多证据（必须引用至少 2 个上方真实指标/支撑位/T+5或T+20时序胜率/催化剂数字），最后用 1 句话点出「如果现在踏空或割在地板的代价」。总字数控制在 120 字内，用序号 1/2/3 列出。`,
+    buildPrompt: (s, brief, _u, holding) =>
+      holding?.intent === 'research'
+        ? `${brief}\n\n你是「多头进攻手」（买方进攻派）。用户当前为空仓调研提问「${holding.userQuery || holding.dilemma}」。请针对 ${s.name} 输出 3 条极高密度看多/配置理由（必须引用至少 2 个上方真实指标、PE估值、T+5/T+20时序胜率或核心催化剂），最后用 1 句话点出「如果现在一直观望不建仓/不定投的最大踏空代价」。控制在 130 字内，用序号 1/2/3 列出。`
+        : `${brief}\n\n你是「多头进攻手」（买方进攻派）。请针对 ${s.name} 输出 3 条极高密度看多证据（必须引用至少 2 个上方真实指标/支撑位/T+5或T+20时序胜率/催化剂数字），最后用 1 句话点出「如果现在踏空或割在地板的代价」。总字数控制在 120 字内，用序号 1/2/3 列出。`,
   },
   {
     id: 'committee:bear',
     role: '空头拆台手',
     phase: 'debate',
     reads: [],
-    buildPrompt: (s, brief) =>
-      `${brief}\n\n你是「空头拆台手」（做空质疑派）。请专挑 ${s.name} 的死穴，输出 3 条硬核看空证据（必须引用至少 2 个上方真实波动率/最大回撤/压力位/PE估值/用户浮亏或超配风险），最后用 1 句话点出「多头最容易忽略的崩塌陷阱」。总字数控制在 120 字内，用序号 1/2/3 列出。`,
+    buildPrompt: (s, brief, _u, holding) =>
+      holding?.intent === 'research'
+        ? `${brief}\n\n你是「空头拆台手」（做空质疑派）。用户想了解「${holding.userQuery || holding.dilemma}」，请专挑 ${s.name} 的死穴，输出 3 条硬核劝退/风险证据（必须引用至少 2 个上方波动率/最大回撤/PE历史分位/拥挤度/压力位），最后用 1 句话点出「现在盲目上车最容易踩的坑」。控制在 130 字内，用序号 1/2/3 列出。`
+        : `${brief}\n\n你是「空头拆台手」（做空质疑派）。请专挑 ${s.name} 的死穴，输出 3 条硬核看空证据（必须引用至少 2 个上方真实波动率/最大回撤/压力位/PE估值/用户浮亏或超配风险），最后用 1 句话点出「多头最容易忽略的崩塌陷阱」。总字数控制在 120 字内，用序号 1/2/3 列出。`,
   },
   {
     id: 'committee:clash',
     role: '核心分歧质询',
     phase: 'debate',
     reads: ['committee:bull', 'committee:bear'],
-    buildPrompt: (_s, brief, upstream) =>
-      `${withUpstream(brief, upstream, '多空双方已亮出底牌：')}\n\n你是「投委会交叉质询官」。不要和稀泥！请完成 2 件事：\n1. 一句话提炼多空最不可调和的「唯一核心分歧假设」；\n2. 结合上方 T+5/T+20 时序回测与用户当前真实成本/纠结，直接判定哪一方逻辑当前更站得住脚、哪一方的论证存在盲区。控制在 110 字内。`,
+    buildPrompt: (_s, brief, upstream, holding) =>
+      holding?.intent === 'research'
+        ? `${withUpstream(brief, upstream, '多空双方已亮出底牌：')}\n\n你是「投委会交叉质询官」。不要和稀泥！针对用户提问「${holding.userQuery || holding.dilemma}」完成 2 件事：\n1. 一句话提炼多空最不可调和的「唯一核心分歧假设」；\n2. 结合上方 T+5/T+20 时序回测，直接判定现在是该「定投/分批建仓」还是「继续空仓等回调」，点出哪一方存在盲区。控制在 120 字内。`
+        : `${withUpstream(brief, upstream, '多空双方已亮出底牌：')}\n\n你是「投委会交叉质询官」。不要和稀泥！请完成 2 件事：\n1. 一句话提炼多空最不可调和的「唯一核心分歧假设」；\n2. 结合上方 T+5/T+20 时序回测与用户当前真实成本/纠结，直接判定哪一方逻辑当前更站得住脚、哪一方的论证存在盲区。控制在 110 字内。`,
   },
   {
     id: 'committee:risk',
@@ -64,7 +70,9 @@ export const roles: Role[] = [
     phase: 'risk',
     reads: ['committee:bull', 'committee:bear', 'committee:clash'],
     buildPrompt: (s, brief, upstream, holding) =>
-      `${withUpstream(brief, upstream, '投委会交锋记录：')}\n\n你是「首席风控官」（一票否决权）。请直接审视用户真实仓位（${holding ? `实持 ${holding.positionPct}%，成本 ${holding.costPrice}，容忍回撤 -${holding.maxDrawdownTolPct}%` : '标准风控视角'}）与 ${s.name} 波动率：\n1. 给出明确「安全仓位上限 %」与「硬止损价位」；\n2. 说明若触发仓位超配或击穿止损必须执行什么纪律动作；\n最后单独一行必须严格按格式输出：立场：支持|中立|反对（三选一，若风险过高或明显超配/击穿止损请果断选“反对”）。总字数 110 字内。`,
+      holding?.intent === 'research'
+        ? `${withUpstream(brief, upstream, '投委会交锋记录：')}\n\n你是「首席风控官」（一票否决权）。用户当前为空仓调研「${s.name}」（提问：${holding.userQuery || holding.dilemma}），请直接给出：\n1. 首次建仓/定投的「最大安全仓位上限 %」与「分批介入/止损参考价位」；\n2. 说明什么估值或回撤信号下严禁一把梭哈追高；\n最后单独一行必须严格按格式输出：立场：支持|中立|反对（三选一，若当前明显过热追高风险极大请果断选“反对”）。总字数 120 字内。`
+        : `${withUpstream(brief, upstream, '投委会交锋记录：')}\n\n你是「首席风控官」（一票否决权）。请直接审视用户真实仓位（${holding ? `实持 ${holding.positionPct}%，成本 ${holding.costPrice}，容忍回撤 -${holding.maxDrawdownTolPct}%` : '标准风控视角'}）与 ${s.name} 波动率：\n1. 给出明确「安全仓位上限 %」与「硬止损价位」；\n2. 说明若触发仓位超配或击穿止损必须执行什么纪律动作；\n最后单独一行必须严格按格式输出：立场：支持|中立|反对（三选一，若风险过高或明显超配/击穿止损请果断选“反对”）。总字数 110 字内。`,
   },
 
   // ================= 兼容模式：专题辩论 & 传统 12 步 =================
