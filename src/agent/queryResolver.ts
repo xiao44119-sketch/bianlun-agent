@@ -9,12 +9,12 @@ export interface ResolvedQuery {
 }
 
 export const QUICK_RESEARCH_PROMPTS: Array<{ label: string; query: string }> = [
-  { label: '纳指 & 标普 500', query: '我想了解纳指标普，现在估值偏高吗，还适合定投还是等回调？' },
-  { label: '英伟达 NVDA', query: '我想了解英伟达 NVDA，AI 算力周期到顶了吗，现在上车风险大吗？' },
-  { label: '现货黄金 / ETF', query: '我想了解黄金和黄金 ETF，现在创新高后还能配置多少仓位？' },
-  { label: '恒生科技', query: '我想了解恒生科技指数，现在是估值洼地还是价值陷阱？' },
-  { label: '特斯拉 TSLA', query: '我想了解特斯拉 TSLA，自动驾驶和机器人叙事值不值得追高？' },
-  { label: '套牢诊断示例', query: '中芯国际 96 块买的，现在仓位 40%，明天要不要先减一半？' },
+  { label: '🇺🇸 纳指 & 标普 500', query: '我想了解纳指标普，现在估值偏高吗，还适合定投还是等回调？' },
+  { label: '🟢 英伟达 NVDA', query: '我想了解英伟达 NVDA，AI 算力周期到顶了吗，现在上车风险大吗？' },
+  { label: '🥇 现货黄金 / ETF', query: '我想了解黄金和黄金 ETF，现在创新高后还能配置多少仓位？' },
+  { label: '🇭🇰 恒生科技', query: '我想了解恒生科技指数，现在是估值洼地还是价值陷阱？' },
+  { label: '⚡ 特斯拉 TSLA', query: '我想了解特斯拉 TSLA，自动驾驶和机器人叙事值不值得追高？' },
+  { label: '🧯 套牢诊断示例', query: '中芯国际 96 块买的，现在仓位 40%，明天要不要先减一半？' },
 ]
 
 /** 全球主流指数与高热度标的真实特征快照库（供「一句话自由提问」即时秒配） */

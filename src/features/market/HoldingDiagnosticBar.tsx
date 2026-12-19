@@ -141,24 +141,17 @@ export function HoldingDiagnosticBar({
           </Button>
         </Group>
 
-        {/* 一句话自由描述开辩框（不用拍照、不用填表，打字按 Enter 立刻开辩！） */}
-        <div
-          style={{
-            padding: '12px 14px',
-            borderRadius: 10,
-            border: '1px solid rgba(230, 184, 92, 0.42)',
-            background: 'linear-gradient(110deg, rgba(230, 184, 92, 0.08), rgba(7, 11, 22, 0.92) 60%)',
-          }}
-        >
-          <Group gap={6} mb={6} justify="space-between" wrap="wrap">
+        {/* 一句话自由描述 3D 开辩指令舱（不用拍照、不用填表，打字按 Enter 立刻开辩！） */}
+        <div className="free-ask-3d">
+          <Group gap={6} mb={8} justify="space-between" wrap="wrap">
             <Group gap={6}>
               <MessageSquarePlus size={14} color="#e6b85c" />
               <Text size="xs" fw={800} c="gold.2" className="mono-num">
-                FREE ASK // 想了解任何股票、指数或赛道？直接打字，立刻开庭辩论
+                ✨ FREE ASK // 想了解任何股票、指数或赛道？直接打字，立刻开庭辩论
               </Text>
             </Group>
             <Badge size="xs" color={isResearchMode ? 'cyan' : 'gold'} variant="outline">
-              {isResearchMode ? `当前：空仓调研 · ${stock.name}` : `当前：持仓诊断 · ${stock.name}`}
+              {isResearchMode ? `🔍 空仓调研 · ${stock.name}` : `💼 持仓诊断 · ${stock.name}`}
             </Badge>
           </Group>
 
@@ -179,8 +172,7 @@ export function HoldingDiagnosticBar({
             />
             <Button
               size="sm"
-              color="gold"
-              c="dark.9"
+              className="btn-gavel-orbit"
               fw={800}
               rightSection={<Send size={14} />}
               onClick={() => fireFreeQuery()}
@@ -190,16 +182,16 @@ export function HoldingDiagnosticBar({
             </Button>
           </Group>
 
-          <Group gap={6} mt={8} wrap="wrap">
-            <Text size="11px" c="dimmed">热门直达：</Text>
+          <Group gap={6} mt={10} wrap="wrap">
+            <Text size="11px" c="dimmed">🔥 热门直达：</Text>
             {QUICK_RESEARCH_PROMPTS.map((item) => (
               <Button
                 key={item.label}
                 size="compact-xs"
                 variant="light"
                 color="gray"
+                className="prompt-chip-3d"
                 onClick={() => fireFreeQuery(item.query)}
-                style={{ border: '1px solid rgba(255,255,255,0.08)', fontWeight: 600 }}
               >
                 {item.label}
               </Button>

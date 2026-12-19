@@ -212,7 +212,7 @@ export function DebateBoard({
   }
 
   return (
-    <Paper className="ic-panel ic-panel-gold ic-reticle" p="lg" data-operation-state={run.state}>
+    <Paper className="ic-panel ic-panel-gold arena-panel-3d ic-reticle" p="lg" data-operation-state={run.state}>
       <Stack gap="md">
         {/* 顶栏控制 */}
         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -368,17 +368,30 @@ export function DebateBoard({
           </Paper>
         )}
 
-        {/* V2.0 高密度 5 步辩论席：正反左右对垒 + 交叉质询 + 首席风控 */}
+        {/* V2.0 高密度 5 步辩论席：3D 正反左右对垒 + 浮空 VS 徽章 + 交叉质询 + 首席风控 */}
         {(bullStep || bearStep) && (
           <div className="arena-split">
+            {bullStep && bearStep && (
+              <div className="arena-vs-orb" aria-hidden="true">VS</div>
+            )}
             {bullStep && (
               <div className={`podium-card podium-bull ${bullStep.status === 'running' ? 'is-streaming' : ''}`}>
-                <Group justify="space-between" mb={6}>
-                  <Badge color="red" variant="light" size="xs">正方一辩 · 多头进攻手</Badge>
+                <div className="podium-head">
+                  <div className="podium-speaker">
+                    <span className="podium-avatar podium-avatar-bull" aria-hidden="true">🔥</span>
+                    <div style={{ minWidth: 0 }}>
+                      <Group gap={6} wrap="nowrap">
+                        <Badge color="red" variant="light" size="xs">正方一辩 · 多头进攻手</Badge>
+                      </Group>
+                      <Text size="11px" c="dimmed" mt={2} truncate>
+                        买方进攻派 · 盯盈利催化与胜率赔率
+                      </Text>
+                    </div>
+                  </div>
                   <StepStatusTag step={bullStep} />
-                </Group>
-                <Text size="xs" c="gray.2">
-                  {bullStep.text || (bullStep.status === 'running' ? '正在调取支撑位与 T+5 胜率组织攻势…' : '待命…')}
+                </div>
+                <Text className="podium-body">
+                  {bullStep.text || (bullStep.status === 'running' ? '🔥 正在调取支撑位与 T+5 胜率组织攻势…' : '待命…')}
                   {bullStep.status === 'running' && <span className="debate-cursor">▍</span>}
                 </Text>
               </div>
@@ -386,12 +399,22 @@ export function DebateBoard({
 
             {bearStep && (
               <div className={`podium-card podium-bear ${bearStep.status === 'running' ? 'is-streaming' : ''}`}>
-                <Group justify="space-between" mb={6}>
-                  <Badge color="teal" variant="light" size="xs">反方一辩 · 空头拆台手</Badge>
+                <div className="podium-head">
+                  <div className="podium-speaker">
+                    <span className="podium-avatar podium-avatar-bear" aria-hidden="true">🧊</span>
+                    <div style={{ minWidth: 0 }}>
+                      <Group gap={6} wrap="nowrap">
+                        <Badge color="teal" variant="light" size="xs">反方一辩 · 空头拆台手</Badge>
+                      </Group>
+                      <Text size="11px" c="dimmed" mt={2} truncate>
+                        毒舌质疑派 · 专戳高估值与回撤暗雷
+                      </Text>
+                    </div>
+                  </div>
                   <StepStatusTag step={bearStep} />
-                </Group>
-                <Text size="xs" c="gray.2">
-                  {bearStep.text || (bearStep.status === 'running' ? '正在核查波动率、最大回撤与估值陷阱…' : '待命…')}
+                </div>
+                <Text className="podium-body">
+                  {bearStep.text || (bearStep.status === 'running' ? '🧊 正在核查波动率、最大回撤与估值陷阱…' : '待命…')}
                   {bearStep.status === 'running' && <span className="debate-cursor">▍</span>}
                 </Text>
               </div>
@@ -401,50 +424,69 @@ export function DebateBoard({
 
         {clashStep && (
           <div className={`podium-card podium-clash ${clashStep.status === 'running' ? 'is-streaming' : ''}`}>
-            <Group justify="space-between" mb={6}>
-              <Group gap={6}>
-                <Swords size={14} color="#e6b85c" />
-                <Badge color="gold" variant="light" size="xs">自由辩论 · 核心分歧直撞</Badge>
-              </Group>
+            <div className="podium-head">
+              <div className="podium-speaker">
+                <span className="podium-avatar podium-avatar-clash" aria-hidden="true">⚡</span>
+                <div style={{ minWidth: 0 }}>
+                  <Group gap={6} wrap="nowrap">
+                    <Swords size={13} color="#e6b85c" />
+                    <Badge color="gold" variant="light" size="xs">自由辩论 · 核心分歧直撞</Badge>
+                  </Group>
+                  <Text size="11px" c="dimmed" mt={2} truncate>
+                    交叉质询裁判 · 提炼唯一死结、拒绝和稀泥
+                  </Text>
+                </div>
+              </div>
               <StepStatusTag step={clashStep} />
-            </Group>
-            <Text size="xs" c="gray.2">
-              {clashStep.text || (clashStep.status === 'running' ? '正在提炼双方最不可调和的单一核心分歧…' : '等待多空亮底牌后交叉质询…')}
+            </div>
+            <Text className="podium-body">
+              {clashStep.text || (clashStep.status === 'running' ? '⚡ 正在提炼双方最不可调和的单一核心分歧…' : '等待多空亮底牌后交叉质询…')}
               {clashStep.status === 'running' && <span className="debate-cursor">▍</span>}
             </Text>
           </div>
         )}
 
-        {riskStep && (
-          <div className={`podium-card podium-risk ${riskStep.status === 'running' ? 'is-streaming' : ''}`}>
-            <Group justify="space-between" mb={6}>
-              <Group gap={6}>
-                <ShieldAlert size={14} color="#38bdf8" />
-                <Badge color="cyan" variant="light" size="xs">首席风控官 · 一票否决席</Badge>
-                {riskStep.status === 'done' && (
-                  <Badge
-                    color={
-                      parseRiskStance(riskStep.text) === '反对'
-                        ? 'red'
-                        : parseRiskStance(riskStep.text) === '支持'
-                          ? 'teal'
-                          : 'gray'
-                    }
-                    variant="filled"
-                    size="xs"
+        {riskStep && (() => {
+          const riskStance = riskStep.status === 'done' ? parseRiskStance(riskStep.text) : null
+          const isVeto = riskStance === '反对'
+          return (
+            <div className={`podium-card podium-risk ${isVeto ? 'is-veto' : ''} ${riskStep.status === 'running' ? 'is-streaming' : ''}`}>
+              <div className="podium-head">
+                <div className="podium-speaker">
+                  <span
+                    className={`podium-avatar ${isVeto ? 'podium-avatar-veto' : 'podium-avatar-risk'}`}
+                    aria-hidden="true"
                   >
-                    立场：{parseRiskStance(riskStep.text)}
-                  </Badge>
-                )}
-              </Group>
-              <StepStatusTag step={riskStep} />
-            </Group>
-            <Text size="xs" c="gray.2">
-              {riskStep.text || (riskStep.status === 'running' ? '正在校验真实仓位与凯利安全上限…' : '等待交叉质询完毕后介入审理…')}
-              {riskStep.status === 'running' && <span className="debate-cursor">▍</span>}
-            </Text>
-          </div>
-        )}
+                    {isVeto ? '🚨' : '🛡️'}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <Group gap={6} wrap="wrap">
+                      <ShieldAlert size={13} color={isVeto ? '#f87171' : '#38bdf8'} />
+                      <Badge color={isVeto ? 'red' : 'cyan'} variant="light" size="xs">首席风控官 · 一票否决席</Badge>
+                      {riskStance && (
+                        <Badge
+                          color={riskStance === '反对' ? 'red' : riskStance === '支持' ? 'teal' : 'gray'}
+                          variant="filled"
+                          size="xs"
+                        >
+                          立场：{riskStance}
+                        </Badge>
+                      )}
+                    </Group>
+                    <Text size="11px" c="dimmed" mt={2} truncate>
+                      铁面红线席 · 严审凯利仓位上限与硬止损线
+                    </Text>
+                  </div>
+                </div>
+                <StepStatusTag step={riskStep} />
+              </div>
+              <Text className="podium-body">
+                {riskStep.text || (riskStep.status === 'running' ? '🛡️ 正在校验真实仓位与凯利安全上限…' : '等待交叉质询完毕后介入审理…')}
+                {riskStep.status === 'running' && <span className="debate-cursor">▍</span>}
+              </Text>
+            </div>
+          )
+        })()}
 
         {/* 兼容传统 12 步全员模式渲染 */}
         {legacyOtherSteps.length > 0 && (

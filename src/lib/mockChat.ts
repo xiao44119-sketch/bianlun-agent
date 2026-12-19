@@ -72,20 +72,20 @@ export function makeMockChat(stock?: Stock, holding?: HoldingPosition): ChatFn {
               ? 58
               : (ind && ind.momentum20 > 3 ? 64 : 52)
         const headline = isResearch
-          ? `分批定投/回踩 ${support.toFixed(2)} 建底仓，总仓位封顶 ≤${kelly}%`
+          ? `🎯 分批定投 / 回踩 ${support.toFixed(2)} 建底仓，总仓位封顶 ≤${kelly}%`
           : stopHit
-            ? `已触止损线 ${stopPrice.toFixed(2)}，明日反抽先减仓至 ≤${Math.max(10, kelly - 5)}%`
+            ? `🛑 已触止损线 ${stopPrice.toFixed(2)}，明日反抽先减仓至 ≤${Math.max(10, kelly - 5)}%`
             : overAlloc
-              ? `反抽 ${resist.toFixed(2)} 附近分批降仓至 ≤${kelly}%，严守 ${stopPrice.toFixed(2)} 止损`
-              : `持仓观察为主，回踩 ${support.toFixed(2)} 不破可小步试探，跌破 ${stopPrice.toFixed(2)} 果断止损`
+              ? `⚖️ 反抽 ${resist.toFixed(2)} 附近分批降仓至 ≤${kelly}%，严守 ${stopPrice.toFixed(2)} 止损`
+              : `🧭 持仓观察为主，回踩 ${support.toFixed(2)} 不破可小步试探，跌破 ${stopPrice.toFixed(2)} 果断止损`
 
         full = JSON.stringify({
           rating: baseRating,
           confidence: 74,
           bullScore,
           summary: isResearch
-            ? `针对你想了解的「${userQ}」：${sName} 当前处于「${ind?.temporalAnalog.regimeLabel ?? '趋势观察'}」（T+20 同形态中位收益 ${med20 >= 0 ? '+' : ''}${med20}%），中长期配置逻辑清晰但切忌高位一次性重仓，建议用定投/分批回踩策略控仓 ≤${kelly}%。`
-            : `${sName}当前处于「${ind?.temporalAnalog.regimeLabel ?? '震荡整理'}」，历史同形态 T+5 胜率 ${win5}%，但结合你 ${posPct}% 仓位与 ${pnl >= 0 ? '+' : ''}${pnl}% 浮盈亏，首要任务是先管住仓位边界与止损纪律，再博弈向上突破。`,
+            ? `⚖️ 针对你想了解的「${userQ}」：${sName} 当前处于「${ind?.temporalAnalog.regimeLabel ?? '趋势观察'}」（T+20 同形态中位收益 ${med20 >= 0 ? '+' : ''}${med20}%），中长期复利逻辑硬但切忌高位一把梭哈，建议用定投/回踩分批把仓位稳锁在 ≤${kelly}%！(•̀ω•́)✧`
+            : `⚖️ ${sName} 当前处于「${ind?.temporalAnalog.regimeLabel ?? '震荡整理'}」，同形态 T+5 胜率 ${win5}%；结合你 ${posPct}% 仓位与 ${pnl >= 0 ? '+' : ''}${pnl}% 浮盈亏，首要纪律是先管住仓位边界与止损线，再博弈向上突破！(￣^￣)ゞ`,
           actionPlan: {
             headline,
             entryZone: `${support.toFixed(2)} – ${(price * 0.99).toFixed(2)}`,
@@ -112,35 +112,36 @@ export function makeMockChat(stock?: Stock, holding?: HoldingPosition): ChatFn {
             },
           },
           risks: [
-            `年化波动率 ${vol}% 与最大回撤 ${dd}% 决定该标的易现阶段性急调`,
+            `⚠️ 年化波动率 ${vol}% 与最大回撤 ${dd}% 决定该标的易现阶段性急调`,
             isResearch
-              ? `高分位估值区一次性重仓体验极差，必须拆分为 3–5 笔分批定投`
+              ? `🧊 高分位估值区一次性重仓体验极差，必须拆分为 3–5 笔分批定投`
               : overAlloc
-                ? `当前实持 ${posPct}% 超出凯利安全上限 ${kelly}%，一旦走弱回撤体感会被放大`
-                : `上方 ${resist.toFixed(2)} 附近存在前高套牢筹码消化压力`,
+                ? `🚨 当前实持 ${posPct}% 超出凯利安全上限 ${kelly}%，一旦走弱回撤体感会被成倍放大`
+                : `🧱 上方 ${resist.toFixed(2)} 附近存在前高套牢筹码消化压力`,
           ],
           invalidation: `若收盘连续两日跌破 ${stopPrice.toFixed(2)} 或核心基本面催化证伪，则看多/定投节奏须立即降档。`,
         })
       }
     } else if (prompt.includes('你是「首席风控官」')) {
       const stance = isResearch ? (vol > 45 ? '反对' : '中立') : overAlloc || stopHit || vol > 40 ? '反对' : '中立'
+      const kaomoji = stance === '反对' ? '(ノಠ益ಠ)ノ' : '(￣^￣)ゞ'
       full = isResearch
-        ? `1. 针对空仓调研「${sName}」，按年化波动率 ${vol}% 与回撤 ${dd}% 测算，首次建仓/定投单笔不宜超 ${Math.max(5, Math.round(kelly / 3))}%、总仓位硬顶 ≤${kelly}%，止损参考位 ${stopPrice.toFixed(2)}；\n2. 严禁在逼近 ${resist.toFixed(2)} 压力位时一把梭哈追高，仅允许按周定投或回踩 ${support.toFixed(2)} 分批布局。\n立场：${stance}`
-        : `1. 依据年化波动率 ${vol}% 与最大回撤 ${dd}%，单票安全仓位上限严格锁定 ≤${kelly}%，硬止损价位定在 ${stopPrice.toFixed(2)}；\n2. ${stopHit ? '当前浮亏已击穿设定止损红线，严禁任何补仓摊平，必须逢反抽先执行减仓纪律' : overAlloc ? `你当前实持 ${posPct}% 已超配 ${posPct - kelly}%，禁止继续加仓，明日反弹至 ${resist.toFixed(2)} 附近需把仓位压回安全线内` : '仓位未超线，但不得在放量突破前追高加码'}。\n立场：${stance}`
+        ? `🛡️ 仓位红线：按 ${sName} 年化波动率 ${vol}% 与最大回撤 ${dd}% 测算，首次建仓/定投单笔上限 ≤${Math.max(5, Math.round(kelly / 3))}%、总仓位硬顶 ≤${kelly}%，参考风控位 ${stopPrice.toFixed(2)}。\n🚨 纪律铁令：严禁在逼近 ${resist.toFixed(2)} 压力位时热血梭哈追高，只批准按周定投或回踩 ${support.toFixed(2)} 分批布局！${kaomoji}\n立场：${stance}`
+        : `🛡️ 仓位红线：依据年化波动率 ${vol}% 与最大回撤 ${dd}%，单票安全仓位死锁 ≤${kelly}%，硬止损红线定在 ${stopPrice.toFixed(2)}。\n🚨 纪律铁令：${stopHit ? `当前浮亏已击穿止损线，严禁任何补仓摊平，明日逢反抽必须先砍仓止血！${kaomoji}` : overAlloc ? `你实持 ${posPct}% 已超配 ${posPct - kelly}%，本席直接红章叫停加仓——反弹至 ${resist.toFixed(2)} 附近先把仓位压回安全线！${kaomoji}` : `仓位尚在安全线内，但放量突破前绝不准情绪化追高加码！${kaomoji}`}\n立场：${stance}`
     } else if (prompt.includes('你是「投委会交叉质询官」')) {
       full = isResearch
-        ? `针对你问的「${userQ}」，唯一核心分歧在于：「当下是优质资产的常态估值溢价（越等越踏空），还是高拥挤度下的阶段见顶前夜？」\n结合 T+5 胜率 ${win5}% 与 T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%：多头的长期复利逻辑更强，但空头对追高回撤（-${dd}%）的警告完全成立——最优解不是二选一，而是「小仓先上车 + 回踩 ${support.toFixed(2)} 加大定投」。`
-        : `唯一核心分歧在于：「${support.toFixed(2)} 支撑位究竟是缩量洗盘底，还是量能退潮前的中继平台？」\n结合你目前 ${posPct}% 仓位（${overAlloc ? '已高于凯利上限 ' + kelly + '%' : '仓位尚可控'}）与浮盈亏 ${pnl >= 0 ? '+' : ''}${pnl}%：多头的 T+5 胜率（${win5}%）在轻仓试错时成立，但空头对 ${vol}% 高波动下重仓回撤的警告更贴合你的真实账户痛点——当下优先级是「先降波动暴露，再谈向上赔率」。`
+        ? `⚡ 唯一死结：围绕「${userQ}」，当下究竟是顶级资产的常态估值溢价（越等越踏空），还是高拥挤度下的阶段见顶前夜？\n🎯 裁判拆局：看数据不靠猜——T+5 同形态胜率 ${win5}%、T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%，多头长期复利逻辑更硬，但空头对 -${dd}% 急撤的警告同样致命！破局不是二选一，而是「底仓先上车 + 回踩 ${support.toFixed(2)} 加大定投」稳吃赔率 (๑•̀ㅂ•́)و✧`
+        : `⚡ 唯一死结：「${support.toFixed(2)} 支撑位」到底是缩量洗盘黄金坑，还是量能退潮前的中继下跌平台？\n🎯 裁判拆局：结合你 ${posPct}% 仓位（${overAlloc ? '已超凯利上限 ' + kelly + '%' : '仓位尚可控'}）与 ${pnl >= 0 ? '+' : ''}${pnl}% 浮盈亏——多头的 T+5 胜率（${win5}%）只在轻仓时好使，空头对 ${vol}% 高波动重仓回撤的警告更戳中账户痛点：先降波动暴露，再博向上弹性！(๑•̀ㅂ•́)و✧`
     } else if (prompt.includes('你是「空头拆台手」')) {
       full = isResearch
-        ? `1. 估值与拥挤度警惕：${stock?.keyRisks[0] ?? '当前赔率偏薄、预期打满'}，PE(${stock?.peTtm ?? '高分位'}) 容错率极低；\n2. 波动杀伤不可小觑：年化波动率 ${vol}%、阶段回撤 ${dd}%，一旦逼近 ${resist.toFixed(2)} 遇阻极易急杀；\n3. 宏观逆风触发器：${stock?.keyRisks[1] ?? '利率与流动性边际收紧会立刻压缩估值'}。\n现在一把梭哈上车，最容易买在阶段情绪最高点扛一年回撤！`
-        : `1. 波动与回撤杀伤大：年化波动率高达 ${vol}%、阶段最大回撤 ${dd}%，远非稳健底仓标的；\n2. 估值与筹码承压：${stock?.keyRisks[0] ?? '上方压力位套牢盘沉重'}，逼近 ${resist.toFixed(2)} 极易冲高回落；\n3. 账户脆弱性：你当前仓位 ${posPct}%、浮盈亏 ${pnl >= 0 ? '+' : ''}${pnl}%，一旦跌破 ${support.toFixed(2)} 就会直接触发止损踩踏。\n多头最大的盲区是拿历史胜率赌单次重仓，只要一次黑天鹅就能吃掉半年利润。`
+        ? `🔪 1. 估值与拥挤度偏满：${stock?.keyRisks[0] ?? '当前赔率偏薄、乐观预期打得太满'}，PE(${stock?.peTtm ?? '高分位'}) 几乎不给容错空间；\n📉 2. 波动杀伤别装没看见：年化波动率 ${vol}%、阶段回撤 ${dd}%，一旦撞到 ${resist.toFixed(2)} 压力位极易翻脸急杀；\n⚠️ 3. 宏观逆风暗雷：${stock?.keyRisks[1] ?? '利率与流动性边际收紧会瞬间杀估值'}。\n🧊 泼盆冷水：现在热血一把梭哈上车，最容易精准站岗扛一整年回撤 (¬_¬)`
+        : `🔪 1. 波动回撤太凶残：年化波动率高达 ${vol}%、阶段最大回撤 ${dd}%，真不是能闭眼躺赢的稳健底仓；\n📉 2. 筹码与压力位顶头：${stock?.keyRisks[0] ?? '上方压力位套牢盘沉重'}，逼近 ${resist.toFixed(2)} 动不动就冲高回落；\n⚠️ 3. 账户脆弱点暴露：你实持 ${posPct}%、浮盈亏 ${pnl >= 0 ? '+' : ''}${pnl}%，一旦失守 ${support.toFixed(2)} 极易触发止损踩踏。\n🧊 泼盆冷水：多头最大的盲区是拿历史胜率赌单次重仓，一次黑天鹅就能吃掉半年利润 (¬_¬)`
     } else if (prompt.includes('你是「多头进攻手」')) {
       full = isResearch
-        ? `1. 长期逻辑极硬：${stock?.catalysts[0] ?? '核心资产盈利与现金流质量领先'}；\n2. 时序形态偏多：当前参考位 ${price.toFixed(2)} 依托 20 日支撑 ${support.toFixed(2)}，历史同形态 T+5 胜率 ${win5}%、T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%；\n3. 组合配置价值：${stock?.catalysts[1] ?? '具备穿越周期的复利与流动性护城河'}。\n如果因为怕高一直空仓死等“完美底”，往往会错过整段主升浪！`
-        : `1. 均线与形态占优：现价 ${price.toFixed(2)} 紧贴 20 日支撑 ${support.toFixed(2)}，历史同形态样本显示 T+5 上涨胜率达 ${win5}%、T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%；\n2. 基本面催化未证伪：${stock?.catalysts[0] ?? '主线逻辑仍具承接力'}；\n3. 赔率不对称：下方距强支撑仅 ${(((price - support) / price) * 100).toFixed(1)}%，而向上突破 ${resist.toFixed(2)} 空间更宽。\n此时盲目恐慌割在支撑区，极易卖在主升前的最后一洗。`
+        ? `🔥 1. 核心逻辑够硬核：${stock?.catalysts[0] ?? '核心资产盈利与现金流质量领跑全场'}；\n📈 2. 时序形态站我这边：参考位 ${price.toFixed(2)} 依托 20 日支撑 ${support.toFixed(2)}，历史同形态 T+5 胜率 ${win5}%、T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%；\n⚡ 3. 长期配置压舱石：${stock?.catalysts[1] ?? '具备穿越周期的复利与流动性护城河'}。\n💬 踏空警告：天天怕高空仓等“完美地板价”，大概率目送整段主升浪扬长而去！(•̀ᴗ•́)و`
+        : `🔥 1. 均线与胜率占优：现价 ${price.toFixed(2)} 紧贴 20 日支撑 ${support.toFixed(2)}，历史同形态样本 T+5 上涨胜率达 ${win5}%、T+20 中位收益 ${med20 >= 0 ? '+' : ''}${med20}%；\n📈 2. 主线催化没证伪：${stock?.catalysts[0] ?? '基本面主线逻辑仍具资金承接力'}；\n⚡ 3. 盈亏比相当划算：下方距强支撑仅 ${(((price - support) / price) * 100).toFixed(1)}%，向上突破 ${resist.toFixed(2)} 空间明显更宽。\n💬 别割在地板：这时候被震慌割在支撑区，最容易精准卖在主升前最后一洗！(•̀ᴗ•́)و`
     } else {
-      full = `针对 ${sName}（现价 ${price.toFixed(2)}），结合年化波动率 ${vol}% 与 20 日支撑 ${support.toFixed(2)}，建议以控仓与止损纪律优先。\n立场：中立`
+      full = `🛡️ 针对 ${sName}（现价 ${price.toFixed(2)}），结合年化波动率 ${vol}% 与 20 日支撑 ${support.toFixed(2)}，先守仓位与止损纪律！(￣^￣)ゞ\n立场：中立`
     }
 
     // 轻量流式打字感（同时保持 vitest 单测秒过）

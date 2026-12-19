@@ -32,14 +32,14 @@ export function RatingCard({ rating }: RatingCardProps) {
           <div>
             <Group gap="xs" mb={4}>
               <Text size="10px" c="gold.3" fw={700} className="mono-num">
-                TOMORROW OPENING ACTION CARD // 投委会主席终审
+                ⚖️ TOMORROW OPENING ACTION CARD // 投委会主席终审
               </Text>
               <Badge color={isFallback ? 'orange' : 'gold'} variant="light" size="xs">
                 {isFallback ? '规则兜底，非模型输出' : '模型终审 + 硬规则护栏'}
               </Badge>
             </Group>
             <Group gap="sm" align="baseline" wrap="wrap">
-              <Text fw={900} style={{ fontSize: 30, lineHeight: 1 }} c={levelColor}>
+              <Text fw={900} className="verdict-title-3d" c={levelColor}>
                 {rating.level}
               </Text>
               <Text size="sm" c="gray.3" className="mono-num">
@@ -81,43 +81,36 @@ export function RatingCard({ rating }: RatingCardProps) {
           </Text>
         )}
 
-        {/* 明日开盘 4 格可执行参数 */}
+        {/* 明日开盘 4 格 3D 可执行参数 */}
         {rating.actionPlan && (
-          <Stack gap={6}>
-            <div
-              style={{
-                padding: '8px 11px',
-                borderRadius: 6,
-                background: 'rgba(230, 184, 92, 0.12)',
-                borderLeft: '3px solid #e6b85c',
-              }}
-            >
-              <Text size="xs" fw={800} c="gold.1">
-                明日开盘动作：{rating.actionPlan.headline}
+          <Stack gap={8}>
+            <div className="action-headline-3d">
+              <Text size="xs" fw={800} c="gold.1" style={{ letterSpacing: '0.01em' }}>
+                明日核心动作：{rating.actionPlan.headline}
               </Text>
             </div>
             <div className="action-grid">
               <div className="action-box">
-                <Text size="10px" c="dimmed" className="mono-num">合理关注区间</Text>
-                <Text size="xs" fw={700} className="mono-num" c="gray.1" mt={2}>
+                <Text size="10px" c="dimmed" className="mono-num">📍 合理关注区间</Text>
+                <Text size="xs" fw={700} className="mono-num" c="gray.1" mt={4}>
                   {rating.actionPlan.entryZone}
                 </Text>
               </div>
-              <div className="action-box" style={{ borderColor: 'rgba(239,68,68,0.35)' }}>
-                <Text size="10px" c="red.3" className="mono-num">硬止损价位</Text>
-                <Text size="xs" fw={800} className="mono-num" c="red.3" mt={2}>
+              <div className="action-box" style={{ borderColor: 'rgba(239,68,68,0.4)' }}>
+                <Text size="10px" c="red.3" className="mono-num">🛑 硬止损价位</Text>
+                <Text size="xs" fw={800} className="mono-num" c="red.3" mt={4}>
                   {rating.actionPlan.stopLossPrice}
                 </Text>
               </div>
-              <div className="action-box" style={{ borderColor: 'rgba(16,185,129,0.35)' }}>
-                <Text size="10px" c="teal.3" className="mono-num">分批止盈目标</Text>
-                <Text size="xs" fw={700} className="mono-num" c="teal.3" mt={2}>
+              <div className="action-box" style={{ borderColor: 'rgba(16,185,129,0.4)' }}>
+                <Text size="10px" c="teal.3" className="mono-num">💰 分批止盈目标</Text>
+                <Text size="xs" fw={700} className="mono-num" c="teal.3" mt={4}>
                   {rating.actionPlan.takeProfitPrice}
                 </Text>
               </div>
-              <div className="action-box" style={{ borderColor: 'rgba(230,184,92,0.35)' }}>
-                <Text size="10px" c="gold.3" className="mono-num">单票仓位上限</Text>
-                <Text size="xs" fw={800} className="mono-num" c="gold.2" mt={2}>
+              <div className="action-box" style={{ borderColor: 'rgba(230,184,92,0.42)' }}>
+                <Text size="10px" c="gold.3" className="mono-num">⚖️ 单票仓位上限</Text>
+                <Text size="xs" fw={800} className="mono-num" c="gold.2" mt={4}>
                   ≤ {rating.actionPlan.maxPositionPct}%
                 </Text>
               </div>
@@ -125,36 +118,45 @@ export function RatingCard({ rating }: RatingCardProps) {
           </Stack>
         )}
 
-        {/* T+5 / T+20 三情景时序推演矩阵 */}
+        {/* T+5 / T+20 三情景 3D 时序推演矩阵 */}
         {rating.scenarios && (
           <Stack gap={6}>
             <Text size="10px" c="dimmed" className="mono-num">
-              SCENARIO MATRIX // {rating.scenarios.horizon}
+              🧭 SCENARIO MATRIX // {rating.scenarios.horizon}
             </Text>
             <div className="scenario-grid">
-              <div className="scenario-cell" style={{ borderTop: '2px solid #ef4444' }}>
+              <div className="scenario-cell" style={{ borderTop: '2.5px solid #ef4444' }}>
                 <Group justify="space-between">
-                  <Text size="xs" fw={700} c="red.4">乐观突破</Text>
+                  <Text size="xs" fw={700} c="red.4">🚀 乐观突破</Text>
                   <Text size="xs" fw={800} className="mono-num" c="red.3">{rating.scenarios.bull.prob}%</Text>
                 </Group>
-                <Text size="sm" fw={800} className="mono-num" mt={2}>{rating.scenarios.bull.targetPrice}</Text>
-                <Text size="11px" c="dimmed" mt={2}>{rating.scenarios.bull.trigger}</Text>
+                <Text size="sm" fw={800} className="mono-num" mt={3}>{rating.scenarios.bull.targetPrice}</Text>
+                <Text size="11px" c="dimmed" mt={3} style={{ lineHeight: 1.5 }}>{rating.scenarios.bull.trigger}</Text>
+                <div className="scenario-prob-rail">
+                  <div className="scenario-prob-fill" style={{ width: `${Math.min(100, rating.scenarios.bull.prob)}%`, background: 'linear-gradient(90deg, #ef4444, #fb7185)' }} />
+                </div>
               </div>
-              <div className="scenario-cell" style={{ borderTop: '2px solid #e6b85c' }}>
+              <div className="scenario-cell" style={{ borderTop: '2.5px solid #e6b85c' }}>
                 <Group justify="space-between">
-                  <Text size="xs" fw={700} c="gold.3">基准震荡</Text>
+                  <Text size="xs" fw={700} c="gold.3">🧭 基准震荡</Text>
                   <Text size="xs" fw={800} className="mono-num" c="gold.2">{rating.scenarios.base.prob}%</Text>
                 </Group>
-                <Text size="sm" fw={800} className="mono-num" mt={2}>{rating.scenarios.base.targetPrice}</Text>
-                <Text size="11px" c="dimmed" mt={2}>{rating.scenarios.base.trigger}</Text>
+                <Text size="sm" fw={800} className="mono-num" mt={3}>{rating.scenarios.base.targetPrice}</Text>
+                <Text size="11px" c="dimmed" mt={3} style={{ lineHeight: 1.5 }}>{rating.scenarios.base.trigger}</Text>
+                <div className="scenario-prob-rail">
+                  <div className="scenario-prob-fill" style={{ width: `${Math.min(100, rating.scenarios.base.prob)}%`, background: 'linear-gradient(90deg, #c9922c, #fce2a6)' }} />
+                </div>
               </div>
-              <div className="scenario-cell" style={{ borderTop: '2px solid #10b981' }}>
+              <div className="scenario-cell" style={{ borderTop: '2.5px solid #10b981' }}>
                 <Group justify="space-between">
-                  <Text size="xs" fw={700} c="teal.4">破位风控</Text>
+                  <Text size="xs" fw={700} c="teal.4">🛡️ 破位风控</Text>
                   <Text size="xs" fw={800} className="mono-num" c="teal.3">{rating.scenarios.bear.prob}%</Text>
                 </Group>
-                <Text size="sm" fw={800} className="mono-num" mt={2}>{rating.scenarios.bear.targetPrice}</Text>
-                <Text size="11px" c="dimmed" mt={2}>{rating.scenarios.bear.trigger}</Text>
+                <Text size="sm" fw={800} className="mono-num" mt={3}>{rating.scenarios.bear.targetPrice}</Text>
+                <Text size="11px" c="dimmed" mt={3} style={{ lineHeight: 1.5 }}>{rating.scenarios.bear.trigger}</Text>
+                <div className="scenario-prob-rail">
+                  <div className="scenario-prob-fill" style={{ width: `${Math.min(100, rating.scenarios.bear.prob)}%`, background: 'linear-gradient(90deg, #059669, #34d399)' }} />
+                </div>
               </div>
             </div>
           </Stack>
