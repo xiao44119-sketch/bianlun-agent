@@ -83,9 +83,9 @@ TokenPay 专项赛道（词元跳动｜全赛道可叠加）
 | 3 | 余额不足充值并重试 | `isRechargeFailure()` 识别，错误面板「已充值，继续」断点续跑 | ✅ |
 
 ## 运行方式
-- `npm install` → `npm run dev` 本地 SIM 模式零消耗预览；`npm test` 24 项单测；`npm run build` 出纯净 `dist/`。
+- `npm install` → `npm run dev` 本地 SIM 模式零消耗预览；`npm test` 32 项单测；`npm run build` 出纯净 `dist/`。
 - TokenDance 托管：将 `dist/` 上传托管平台即可启用实扣计费与归因（默认模型 `deepseek-flash-latest`）。
-- 本机预览：`http://127.0.0.1:4179/?mock=1`；公开仓库：【需你填 GitHub】。
+- 本机预览：`http://127.0.0.1:4179/?mock=1`；公开仓库：https://github.com/xiao44119-sketch/bianlun-agent 。
 
 ## 插件化与连接器路线图
 当前定位：**AStudio 原生 Web 应用 + 已沉淀可复用 Skill**。以下为既定的插件化与连接器路线，按「做到哪层写哪层」推进：
@@ -107,7 +107,7 @@ TokenPay 专项赛道（词元跳动｜全赛道可叠加）
 
 | 字段 | 填什么 |
 |---|---|
-| GitHub | 【需你填】https://github.com/xiao44119-sketch/bianlun-agent |
+| GitHub | https://github.com/xiao44119-sketch/bianlun-agent |
 | 演示链接 Demo | 【需你填】TokenDance 托管正式链接，放第 1 位作主 Demo |
 | 唯一 APP URL | 【需你填】TokenPay 后台绑定的 APP URL，必须与发布链接一致 |
 | 视频链接 | 【需你填】你自录的 1–3 分钟无剪辑录屏 |
