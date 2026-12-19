@@ -18,7 +18,7 @@ function fmtDuration(ms: number): string {
 }
 
 export function UsageBar({ totalCalls, promptTokens, completionTokens, durationMs }: UsageBarProps) {
-  const savedPct = totalCalls > 0 && totalCalls < 12 ? Math.round((1 - totalCalls / 12) * 100) : 0
+  const isCommittee = totalCalls > 0 && totalCalls < 12
   return (
     <Group
       gap="md"
@@ -43,9 +43,9 @@ export function UsageBar({ totalCalls, promptTokens, completionTokens, durationM
           耗时 <strong style={{ color: '#f1f5f9' }}>{fmtDuration(durationMs)}</strong>
         </Text>
       </Group>
-      {savedPct > 0 && (
+      {isCommittee && (
         <Badge color="teal" variant="light" size="xs">
-          相比传统 12 步节省 ~{savedPct}% 调用
+          单次任务 5 步裁决 · 压缩重复上下文
         </Badge>
       )}
     </Group>
