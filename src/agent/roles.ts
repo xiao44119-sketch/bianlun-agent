@@ -220,12 +220,12 @@ export function maxTokensFor(id: StepId): number {
   switch (id) {
     case 'committee:bull':
     case 'committee:bear':
-      return 240
+      return 1200
     case 'committee:clash':
     case 'committee:risk':
-      return 220
+      return 1200
     case 'manager':
-      return 520
+      return 1800
     case 'analyst:fundamental':
     case 'analyst:sentiment':
     case 'analyst:news':
@@ -233,8 +233,8 @@ export function maxTokensFor(id: StepId): number {
     case 'risk:aggressive':
     case 'risk:conservative':
     case 'risk:neutral':
-      return 150
+      return 1000
     default:
-      return 180
+      return 1000
   }
 }

@@ -6,9 +6,10 @@ export const DEFAULT_APP_URL = `https://tokendance.space/apps/${DEFAULT_APP_ID}`
 export const TOKENDANCE_GATEWAY = 'https://tokendance.space/gateway'
 export const TOKENDANCE_PORTAL = 'https://tokendance.space/portal/api/v1'
 export const MODEL_OPTIONS = [
-  { value: 'deepseek-flash-latest', label: 'deepseek-flash-latest · 官方默认五折主力' },
-  { value: 'deepseek-v4.1-flash', label: 'deepseek-v4.1-flash · 最新高速通道' },
+  { value: 'deepseek-flash-latest', label: 'deepseek-flash-latest · 官方默认主力' },
+  { value: 'deepseek-v4.1-flash', label: 'deepseek-v4.1-flash · 高速通道' },
   { value: 'deepseek-v4-flash-0731', label: 'deepseek-v4-flash-0731 · 0731 稳定版' },
+  { value: 'qwen3.8-flash', label: 'qwen3.8-flash · 千问高速多模态' },
 ] as const
 
 const APP_URL_STORAGE_KEY = 'bianlun_td_app_url'
@@ -473,12 +474,14 @@ async function requestChat(
   })
 }
 
-function ensureOk(response: Response): void {
+async function ensureOk(response: Response): Promise<void> {
   if (response.ok) return
   const rec = response.headers.get('TokenDance-Recovery-Action')
   if (rec === 'reauthorize_api_key') {
     logoutTokenPay()
   }
+  const errBody = await response.json().catch(() => null)
+  const bodyMsg = extractNonStreamResult(errBody).errorMessage
   const msg =
     rec === 'top_up_balance'
       ? 'TokenPay 账户余额不足，请充值后断点续跑'
@@ -486,7 +489,9 @@ function ensureOk(response: Response): void {
         ? 'TokenPay 密钥已失效或被禁用，请重新 OAuth 授权'
         : rec === 'api_key_quota'
           ? '本周期 API Key 额度已达上限，请等待重置或重新授权'
-          : `模型调用失败（HTTP ${response.status}）`
+          : bodyMsg
+            ? `模型调用失败（HTTP ${response.status}）：${bodyMsg}`
+            : `模型调用失败（HTTP ${response.status}）`
   throw new TokenDanceError(msg, {
     status: response.status,
     recoveryAction: rec,
@@ -494,52 +499,170 @@ function ensureOk(response: Response): void {
   })
 }
 
-/** 非流式对话：返回完整文本（支持多模态截图 OCR）。 */
+function normalizeUsage(raw: unknown): ChatUsage | null {
+  if (!raw || typeof raw !== 'object') return null
+  const u = raw as Record<string, unknown>
+  const promptTokens = Number(u.promptTokens ?? u.prompt_tokens ?? u.input_tokens)
+  const completionTokens = Number(u.completionTokens ?? u.completion_tokens ?? u.output_tokens)
+  const totalTokens = Number(u.totalTokens ?? u.total_tokens)
+  const res: ChatUsage = {}
+  if (Number.isFinite(promptTokens)) res.promptTokens = promptTokens
+  if (Number.isFinite(completionTokens)) res.completionTokens = completionTokens
+  if (Number.isFinite(totalTokens)) res.totalTokens = totalTokens
+  else if (res.promptTokens !== undefined && res.completionTokens !== undefined) {
+    res.totalTokens = res.promptTokens + res.completionTokens
+  }
+  return Object.keys(res).length > 0 ? res : null
+}
+
+function extractTextContent(val: unknown): string {
+  if (typeof val === 'string') return val
+  if (Array.isArray(val)) {
+    return val
+      .map((part) => {
+        if (typeof part === 'string') return part
+        if (part && typeof part === 'object') {
+          const p = part as Record<string, unknown>
+          if (typeof p.text === 'string') return p.text
+          if (typeof p.content === 'string') return p.content
+        }
+        return ''
+      })
+      .join('')
+  }
+  return ''
+}
+
+function extractNonStreamResult(data: unknown): {
+  content: string
+  reasoning: string
+  usage: ChatUsage | null
+  errorMessage: string | null
+  finishReason: string | null
+} {
+  if (!data || typeof data !== 'object') {
+    return { content: '', reasoning: '', usage: null, errorMessage: null, finishReason: null }
+  }
+  const obj = data as Record<string, unknown>
+  const errObj = obj.error as Record<string, unknown> | string | undefined
+  const errorMessage =
+    typeof errObj === 'string'
+      ? errObj
+      : errObj && typeof errObj === 'object' && typeof errObj.message === 'string'
+        ? errObj.message
+        : typeof obj.message === 'string' && !obj.choices
+          ? obj.message
+          : null
+  const choices = Array.isArray(obj.choices) ? (obj.choices as Array<Record<string, unknown>>) : []
+  const first = choices[0]
+  const msg = (first?.message ?? first?.delta ?? {}) as Record<string, unknown>
+  const content = extractTextContent(msg.content) || extractTextContent(first?.text)
+  const reasoning = extractTextContent(msg.reasoning_content ?? msg.reasoning)
+  const finishReason = typeof first?.finish_reason === 'string' ? first.finish_reason : null
+  const usage = normalizeUsage(first?.usage ?? obj.usage)
+  return { content, reasoning, usage, errorMessage, finishReason }
+}
+
+/** 非流式对话：返回完整文本（支持多模态截图 OCR 及流式空回退）。 */
 export async function callChat(
   messages: ChatMessage[],
   opts: { signal?: AbortSignal; maxTokens?: number } = {},
 ): Promise<string> {
-  const response = await requestChat(messages, { ...opts, stream: false })
-  ensureOk(response)
-  const data = await response.json().catch(() => null)
-  const content = data?.choices?.[0]?.message?.content ?? ''
-  if (!content.trim()) throw new TokenDanceError('模型未返回内容', { code: 'empty_response', kind: 'parse' })
-  setConnected(true)
-  return content.trim()
+  const res = await callChatWithMeta(messages, opts)
+  return res.text
 }
 
-/** 流式对话：逐字回调 onDelta，返回完整文本与真实 usage。 */
+async function callChatWithMeta(
+  messages: ChatMessage[],
+  opts: { signal?: AbortSignal; maxTokens?: number } = {},
+): Promise<{ text: string; usage: ChatUsage | null }> {
+  const response = await requestChat(messages, { ...opts, maxTokens: opts.maxTokens ?? 1200, stream: false })
+  await ensureOk(response)
+  const data = await response.json().catch(() => null)
+  const extracted = extractNonStreamResult(data)
+  if (extracted.errorMessage) {
+    throw new TokenDanceError(extracted.errorMessage, {
+      code: 'upstream_error',
+      kind: classify('upstream_error', response.status, extracted.errorMessage, null),
+    })
+  }
+  const finalText = extracted.content.trim()
+  if (!finalText) {
+    const hint = extracted.reasoning
+      ? `模型（${MODEL_ID}）思考占满输出上限（finish=${extracted.finishReason ?? 'length'}），请切换高速通道或重试`
+      : `模型（${MODEL_ID}）未返回有效内容（finish=${extracted.finishReason ?? 'empty'}）`
+    throw new TokenDanceError(hint, { code: 'empty_response', kind: 'parse' })
+  }
+  setConnected(true)
+  return { text: finalText, usage: extracted.usage }
+}
+
+/** 流式对话：逐字回调 onDelta，自动兼容非 SSE JSON 响应、深度思考模型及流式空回退。 */
 export async function chatStream(
   messages: ChatMessage[],
   opts: { signal?: AbortSignal; onDelta?: (delta: string) => void; maxTokens?: number } = {},
 ): Promise<{ text: string; usage: ChatUsage | null; streamed: boolean }> {
-  const response = await requestChat(messages, { ...opts, stream: true })
-  ensureOk(response)
+  const maxTokens = Math.max(opts.maxTokens ?? 1200, 1000)
+  const response = await requestChat(messages, { ...opts, maxTokens, stream: true })
+  await ensureOk(response)
 
-  if (!response.body) {
+  const contentType = (response.headers.get('content-type') ?? '').toLowerCase()
+  const isJsonBody = contentType.includes('application/json')
+
+  if (!response.body || isJsonBody) {
     const data = await response.json().catch(() => null)
-    const content = data?.choices?.[0]?.message?.content ?? ''
-    if (!content.trim()) throw new TokenDanceError('模型未返回内容', { code: 'empty_response', kind: 'parse' })
-    setConnected(true)
+    const extracted = extractNonStreamResult(data)
+    if (extracted.errorMessage) {
+      throw new TokenDanceError(extracted.errorMessage, {
+        code: 'upstream_error',
+        kind: classify('upstream_error', response.status, extracted.errorMessage, null),
+      })
+    }
+    if (extracted.content.trim()) {
+      const cleaned = extracted.content.trim()
+      opts.onDelta?.(cleaned)
+      setConnected(true)
+      setStreamAvailable(false)
+      return { text: cleaned, usage: extracted.usage, streamed: false }
+    }
+    // 若非流式 JSON 仍无 content（如思考耗尽上限），加宽上限重试一次
+    const fallback = await callChatWithMeta(messages, { signal: opts.signal, maxTokens: Math.max(maxTokens * 2, 2400) })
+    opts.onDelta?.(fallback.text)
     setStreamAvailable(false)
-    return { text: content.trim(), usage: data?.usage ?? null, streamed: false }
+    return { text: fallback.text, usage: fallback.usage, streamed: false }
   }
 
   let text = ''
+  let reasoningText = ''
+  let rawAll = ''
+  let sseErrorMessage: string | null = null
   let usage: ChatUsage | null = null
+
   const parser = new SseParser((data) => {
     if (data === '[DONE]') return
     try {
-      const json = JSON.parse(data) as {
-        choices?: Array<{ delta?: { content?: string }; usage?: ChatUsage }>
-        usage?: ChatUsage
+      const json = JSON.parse(data) as Record<string, unknown>
+      const errObj = json.error as Record<string, unknown> | string | undefined
+      if (errObj) {
+        sseErrorMessage =
+          typeof errObj === 'string'
+            ? errObj
+            : typeof errObj.message === 'string'
+              ? errObj.message
+              : JSON.stringify(errObj)
+        return
       }
-      const delta = json.choices?.[0]?.delta?.content
+      const choices = Array.isArray(json.choices) ? (json.choices as Array<Record<string, unknown>>) : []
+      const first = choices[0]
+      const deltaObj = (first?.delta ?? first?.message ?? {}) as Record<string, unknown>
+      const delta = extractTextContent(deltaObj.content) || extractTextContent(first?.text)
       if (delta) {
         text += delta
         opts.onDelta?.(delta)
       }
-      const u = json.choices?.[0]?.usage ?? json.usage
+      const rDelta = extractTextContent(deltaObj.reasoning_content ?? deltaObj.reasoning)
+      if (rDelta) reasoningText += rDelta
+      const u = normalizeUsage(first?.usage ?? json.usage)
       if (u) usage = u
     } catch {
       // 忽略半条 JSON，等待后续 chunk
@@ -550,11 +673,50 @@ export async function chatStream(
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
+    rawAll += value
     parser.push(value)
   }
   parser.flush()
 
-  if (!text.trim()) throw new TokenDanceError('模型未返回内容', { code: 'empty_response', kind: 'parse' })
+  if (sseErrorMessage) {
+    throw new TokenDanceError(sseErrorMessage, {
+      code: 'upstream_error',
+      kind: classify('upstream_error', null, sseErrorMessage, null),
+    })
+  }
+
+  // 兜底 1：某些网关忽略了 text/event-stream 头直接返回整包 JSON
+  if (!text.trim() && rawAll.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(rawAll) as unknown
+      const extracted = extractNonStreamResult(parsed)
+      if (extracted.errorMessage) {
+        throw new TokenDanceError(extracted.errorMessage, {
+          code: 'upstream_error',
+          kind: classify('upstream_error', null, extracted.errorMessage, null),
+        })
+      }
+      if (extracted.content.trim()) {
+        const cleaned = extracted.content.trim()
+        opts.onDelta?.(cleaned)
+        setConnected(true)
+        setStreamAvailable(false)
+        return { text: cleaned, usage: extracted.usage ?? usage, streamed: false }
+      }
+    } catch (err) {
+      if (err instanceof TokenDanceError) throw err
+    }
+  }
+
+  // 兜底 2：流式响应为空（例如思考模型把 reasoning 吃满或代理吞流），自动以更大上限回退非流式补救一次！
+  if (!text.trim()) {
+    const fallbackMax = reasoningText ? Math.max(maxTokens * 2, 2800) : Math.max(maxTokens, 1600)
+    const fallback = await callChatWithMeta(messages, { signal: opts.signal, maxTokens: fallbackMax })
+    opts.onDelta?.(fallback.text)
+    setStreamAvailable(false)
+    return { text: fallback.text, usage: fallback.usage ?? usage, streamed: false }
+  }
+
   setConnected(true)
   setStreamAvailable(true)
   return { text: text.trim(), usage, streamed: true }

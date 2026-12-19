@@ -56,9 +56,14 @@ function errorMeta(kind: string): { title: string; hint: string } {
     case 'network':
       return { title: '网络波动', hint: '请检查网络后从断点继续。' }
     case 'server':
-      return { title: '上游模型服务繁忙', hint: '请稍后从断点继续。' }
+      return { title: '上游模型服务繁忙', hint: '请稍后点下方「断点续跑」，已完成的步骤会自动复用不重复扣费。' }
+    case 'parse':
+      return {
+        title: '本节点模型返回异常',
+        hint: '系统已自动尝试非流式兜底；点击下方「断点续跑」只补跑当前失败节点（已完成席位不重跑），也可在右上角 TokenPay 中切换高速通道。',
+      }
     default:
-      return { title: '模型调用中断', hint: '支持精准断点续跑，只补跑失败节点。' }
+      return { title: '模型调用中断', hint: '支持精准断点续跑，只补跑失败节点，已完成的步骤不重复扣费。' }
   }
 }
 
