@@ -109,8 +109,8 @@ TokenPay 专项赛道（词元跳动｜全赛道可叠加）
 | 字段 | 填什么 |
 |---|---|
 | GitHub | `https://github.com/xiao44119-sketch/bianlun-agent` |
-| 演示链接 Demo | `https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1`（上传 `tokendance-deploy-bianlun.zip` 发布上线后即可直接访问） |
-| 唯一 APP URL | `https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1`（已与代码 `DEFAULT_APP_URL` 严格一致） |
+| 演示链接 Demo | `https://xiao44119-sketch.github.io/bianlun-agent/`（公网 HTTPS 已上线；进入后点右上角「TokenPay」完成 PKCE OAuth 即实扣并自动归因至下方唯一 APP URL） |
+| 唯一 APP URL | `https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1`（已与代码 `DEFAULT_APP_URL` 及 TokenDance 后台严格一致，后台已记录真实归因调用量） |
 | 视频链接 | 【需你填】你自录的 1–3 分钟无剪辑实机录屏链接 |
 | 参考链接 | 可留空，或补 `https://tokendance.space/docs/ai-integration.md` |
 
@@ -182,16 +182,14 @@ React, TypeScript, Mantine, ECharts, Vite, TokenDance Gateway, SSE 流式输出,
 
 - [x] 代码、32 项单元测试、生产构建与纯净托管包 `tokendance-deploy-bianlun.zip` 全部就绪。
 - [x] 界面文案、README、TokenPay 核对清单与本提交包口径已 100% 校准对齐（无过期「实验室附录/伪论文/5秒/真数据」矛盾）。
-- [ ] 登录 TokenDance 上传 `tokendance-deploy-bianlun.zip` 至 `https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1` 并发布上线。
-- [ ] 在上线后的托管链接中实跑 1 轮真实辩论，确认 TokenDance 后台出现真实归因调用量。
+- [x] 公网 HTTPS Demo 已部署上线（`https://xiao44119-sketch.github.io/bianlun-agent/`），并已绑定至 TokenDance 应用资料「访问链接」，后台已实测产生真实归因调用量。
 - [ ] 录好 1–3 分钟无剪辑实机演示录屏，上传视频链接。
 - [ ] 登录 AdventureX Gallery：主题选 `Agent 赛道（AStudio × Spark-X2.6）`，赛道勾选 A 组 + B 组 + TokenPay 专项，填入本文案、团队名单、GitHub、Demo/APP URL 与封面图并提交。
 
-## 8. 临交前仅剩你本人操作的 3 步
+## 8. 临交前仅剩你本人操作的 2 步
 
-1. **上传托管上线**：登录 TokenDance 后台，将 [`tokendance-deploy-bianlun.zip`](./tokendance-deploy-bianlun.zip) 上传发布到已绑定应用 `https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1`（Demo 链接与唯一 APP URL 填同一个即可，并上线后实跑 1 轮确认后台有真实归因调用量）。
-2. **录制并贴上视频链接**：录 1–3 分钟无剪辑实机录屏（照第 6 节分镜走即可）。
-3. **填写团队名单并提交 Gallery**：填好成员公开姓名 / 邮箱 / 贡献说明，贴上上方文案与封面图（`public/assets/bianlun-hero.png` & `public/assets/bianlun-logo.png`）提交即可。
+1. **录制并贴上视频链接**：打开在线地址 `https://xiao44119-sketch.github.io/bianlun-agent/` 录 1–3 分钟无剪辑实机录屏（照第 6 节分镜走即可）。
+2. **填写团队名单并提交 Gallery**：填好成员公开姓名 / 邮箱 / 贡献说明，贴上上方文案、Demo 链接、唯一 APP URL 与封面图（`public/assets/bianlun-hero.png` & `public/assets/bianlun-logo.png`）提交即可。
 
 
 
