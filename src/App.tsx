@@ -23,8 +23,9 @@ import {
   Wallet,
 } from 'lucide-react'
 import { AmbientBackdrop } from './components/AmbientBackdrop'
+import { TokenPayModal } from './components/TokenPayModal'
 import { Dashboard } from './features/market/Dashboard'
-import { checkConnection, isMockMode, TokenDanceError } from './lib/tokendance'
+import { handleOAuthCallback, isMockMode } from './lib/tokendance'
 import { soundFx } from './lib/soundFx'
 import { useTokenWallet } from './lib/useTokenWallet'
 
@@ -39,29 +40,29 @@ export function App() {
   const [view, setView] = useState<'warroom' | 'lab'>('warroom')
   const [labTab, setLabTab] = useState<'topic' | 'papers'>('topic')
   const [brandOpen, setBrandOpen] = useState(false)
+  const [walletOpen, setWalletOpen] = useState(false)
   const [demoNonce, setDemoNonce] = useState(0)
   const [sfxOn, setSfxOn] = useState(() => soundFx.isEnabled())
   const connected = useTokenWallet()
 
   useEffect(() => soundFx.subscribe(() => setSfxOn(soundFx.isEnabled())), [])
 
-  const connectWallet = async () => {
-    try {
-      await checkConnection()
-      notifications.show({
-        color: 'gold',
-        title: 'Token 钱包已就绪',
-        message: '已连通 TokenDance 计费与归因通道。',
-      })
-    } catch (error) {
-      const msg =
-        error instanceof TokenDanceError && error.code === 'no_platform'
-          ? '请通过 TokenDance 托管链接打开页面以自动启用 TokenPay。'
-          : error instanceof Error
-            ? error.message
-            : '连接检查失败，请稍后重试。'
-      notifications.show({ color: 'red', title: 'Token 钱包连接失败', message: msg })
-    }
+  // 启动时自动接收 TokenDance S256 PKCE OAuth 回调 (?code=...) 并安全存入运行内存
+  useEffect(() => {
+    void handleOAuthCallback().then((res) => {
+      if (res.handled) {
+        notifications.show({
+          color: res.ok ? 'teal' : 'red',
+          title: res.ok ? 'TokenPay 钱包连接成功' : 'TokenPay 授权未完成',
+          message: res.message || '',
+        })
+      }
+    })
+  }, [])
+
+  const openWalletModal = () => {
+    soundFx.playTick()
+    setWalletOpen(true)
   }
 
   const runDemo = () => {
@@ -149,16 +150,22 @@ export function App() {
                 {sfxOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
               </Button>
               {connected ? (
-                <Badge color="teal" variant="light" size="md" leftSection={<ShieldCheck size={13} />}>
+                <Button
+                  size="xs"
+                  variant="light"
+                  color="teal"
+                  leftSection={<ShieldCheck size={14} />}
+                  onClick={openWalletModal}
+                >
                   TokenPay 在线
-                </Badge>
+                </Button>
               ) : (
                 <Button
                   size="xs"
                   variant="light"
                   color="gold"
                   leftSection={<Wallet size={14} />}
-                  onClick={connectWallet}
+                  onClick={openWalletModal}
                 >
                   TokenPay
                 </Button>
@@ -281,6 +288,8 @@ export function App() {
           </Container>
         </AppShell.Main>
       </AppShell>
+
+      <TokenPayModal opened={walletOpen} onClose={() => setWalletOpen(false)} />
 
       {/* 品牌视觉与黄联辩论徽章档案弹窗 */}
       <Modal

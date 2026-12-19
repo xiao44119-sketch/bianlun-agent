@@ -17,7 +17,13 @@ import type { HoldingMetrics, Rating, Step, StockIndicators } from '../../agent/
 import { useAgentRun } from './useAgentRun'
 import { RatingCard } from './RatingCard'
 import { UsageBar } from './UsageBar'
-import { isStreamAvailable, subscribeStreamAvailable } from '../../lib/tokendance'
+import {
+  isStreamAvailable,
+  openTokenDanceUrl,
+  setMockModeOverride,
+  startOAuthLogin,
+  subscribeStreamAvailable,
+} from '../../lib/tokendance'
 import { soundFx } from '../../lib/soundFx'
 import {
   downloadTextFile,
@@ -37,8 +43,14 @@ function firstPendingIndex(steps: Step[]): number {
 
 function errorMeta(kind: string): { title: string; hint: string } {
   switch (kind) {
+    case 'unauth':
+      return { title: '尚未连接 TokenPay 钱包', hint: '请点击下方一键发起官方 OAuth PKCE 授权（实时归因扣费），或先切离线演练预览流程。' }
+    case 'reauth':
+      return { title: 'TokenPay 授权需刷新 (reauthorize_api_key)', hint: '当前密钥已失效、过期或被禁用，重新完成 OAuth 授权即可继续。' }
+    case 'quota':
+      return { title: '周期额度已达上限 (api_key_quota)', hint: '当前密钥本周期限额已用完，请重新授权提高限额或等待周期重置。' }
     case 'recharge':
-      return { title: 'Token 余额不足', hint: '请在 TokenDance 完成充值，到账后一键从断点继续，绝不浪费已完成步骤。' }
+      return { title: 'Token 余额不足 (top_up_balance)', hint: '请在 TokenDance 完成充值，到账后一键从断点继续，绝不浪费已完成步骤。' }
     case 'rate_limit':
       return { title: '请求频率触发限流', hint: '稍等片刻后点击下方断点续跑。' }
     case 'network':
@@ -304,15 +316,40 @@ export function DebateBoard({
           </Stack>
         )}
 
-        {/* 错误与精准断点续跑 */}
+        {/* 错误与 TokenDance-Recovery-Action 三分支自愈 + 精准断点续跑 */}
         {run.state === 'error' && errorMetaInfo && (
           <Paper p="md" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 8 }}>
             <Text size="sm" fw={700} c="red.3">{errorMetaInfo.title}</Text>
             <Text size="xs" c="gray.3" mt={4}>{errorMetaInfo.hint}</Text>
             <Text size="xs" c="dimmed" mt={4} className="mono-num">{run.error?.message}</Text>
-            <Button size="xs" color="gold" c="dark.9" mt="sm" onClick={() => resume(false)}>
-              从第 {nextStep} 步断点续跑
-            </Button>
+            <Group gap="xs" mt="sm" wrap="wrap">
+              {(run.error?.kind === 'unauth' || run.error?.kind === 'reauth' || run.error?.kind === 'quota') && (
+                <Button size="xs" color="gold" c="dark.9" fw={800} onClick={() => void startOAuthLogin()}>
+                  一键连接 TokenPay 钱包 (PKCE)
+                </Button>
+              )}
+              {run.error?.kind === 'recharge' && (
+                <Button size="xs" color="gold" c="dark.9" fw={800} onClick={() => openTokenDanceUrl('https://tokendance.space/billing')}>
+                  前往 TokenDance 充值 ↗
+                </Button>
+              )}
+              <Button size="xs" variant="light" color="teal" onClick={() => resume(false)}>
+                从第 {nextStep} 步断点续跑
+              </Button>
+              {run.error?.kind === 'unauth' && (
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  color="gray"
+                  onClick={() => {
+                    setMockModeOverride(true)
+                    start(true)
+                  }}
+                >
+                  切离线演练先体验
+                </Button>
+              )}
+            </Group>
           </Paper>
         )}
 

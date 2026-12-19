@@ -1,4 +1,4 @@
-import { isMockMode } from '../lib/tokendance'
+import { callChat, getConnected, isMockMode } from '../lib/tokendance'
 import { stocks } from '../data/stocks'
 
 export interface ParsedHoldingScreenshot {
@@ -37,53 +37,42 @@ export async function parseHoldingScreenshot(
   const codeMatch = fname.match(/(?:688|600|601|603|000|002|300|301)\d{3}|00700/)
   const namedMatch = stocks.find((s) => fname.includes(s.name) || (codeMatch && s.code === codeMatch[0]))
 
-  if (!isMockMode() && typeof window !== 'undefined' && window.tokendance) {
+  if (!isMockMode() && getConnected()) {
     try {
-      const resp = await window.tokendance.fetch('/v1/chat/completions', {
-        method: 'POST',
-        appPricing: false,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'deepseek-flash-latest',
-          max_tokens: 240,
-          temperature: 0.1,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                {
-                  type: 'text',
-                  text: '这是用户的股票持仓截图。请尽量提取其中的核心持仓信息并只输出一个 JSON 对象：{"code":"股票代码","name":"股票名称","currentPrice":数字,"costPrice":数字,"positionPct":数字}；看不清的字段省略。不要任何多余文字。',
-                },
-                { type: 'image_url', image_url: { url: dataUrl } },
-              ],
-            },
-          ],
-        }),
-      })
-      if (resp.ok) {
-        const json = await resp.json().catch(() => null)
-        const rawText: string = json?.choices?.[0]?.message?.content ?? ''
-        const start = rawText.indexOf('{')
-        const end = rawText.lastIndexOf('}')
-        if (start >= 0 && end > start) {
-          const obj = JSON.parse(rawText.slice(start, end + 1)) as Record<string, unknown>
-          const cur = Number(obj.currentPrice)
-          const cost = Number(obj.costPrice)
-          const pos = Number(obj.positionPct)
-          if (obj.name || obj.code || Number.isFinite(cost)) {
-            return {
-              dataUrl,
-              parsed: {
-                code: typeof obj.code === 'string' && obj.code.trim() ? obj.code.trim() : namedMatch?.code,
-                name: typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : namedMatch?.name,
-                currentPrice: Number.isFinite(cur) && cur > 0 ? cur : undefined,
-                costPrice: Number.isFinite(cost) && cost > 0 ? cost : undefined,
-                positionPct: Number.isFinite(pos) && pos > 0 && pos <= 100 ? pos : undefined,
-                note: '已通过视觉通道提取持仓字段，请核对下方成本价与仓位后一键开庭。',
-                method: 'vision-api',
+      const rawText = await callChat(
+        [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'text',
+                text: '这是用户的股票持仓截图。请尽量提取其中的核心持仓信息并只输出一个 JSON 对象：{"code":"股票代码","name":"股票名称","currentPrice":数字,"costPrice":数字,"positionPct":数字}；看不清的字段省略。不要任何多余文字。',
               },
-            }
+              { type: 'image_url', image_url: { url: dataUrl } },
+            ],
+          },
+        ],
+        { maxTokens: 240 },
+      )
+      const start = rawText.indexOf('{')
+      const end = rawText.lastIndexOf('}')
+      if (start >= 0 && end > start) {
+        const obj = JSON.parse(rawText.slice(start, end + 1)) as Record<string, unknown>
+        const cur = Number(obj.currentPrice)
+        const cost = Number(obj.costPrice)
+        const pos = Number(obj.positionPct)
+        if (obj.name || obj.code || Number.isFinite(cost)) {
+          return {
+            dataUrl,
+            parsed: {
+              code: typeof obj.code === 'string' && obj.code.trim() ? obj.code.trim() : namedMatch?.code,
+              name: typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : namedMatch?.name,
+              currentPrice: Number.isFinite(cur) && cur > 0 ? cur : undefined,
+              costPrice: Number.isFinite(cost) && cost > 0 ? cost : undefined,
+              positionPct: Number.isFinite(pos) && pos > 0 && pos <= 100 ? pos : undefined,
+              note: '已通过 TokenPay 视觉通道提取持仓字段，请核对下方成本价与仓位后一键开庭。',
+              method: 'vision-api',
+            },
           }
         }
       }
