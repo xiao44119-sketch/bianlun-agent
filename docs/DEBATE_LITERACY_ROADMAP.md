@@ -25,13 +25,17 @@
 
 ---
 
-## 三、上游金融数据与下游 Personal Agent / MCP 对接
+## 三、产品走向三阶段 & 上下游生态对接（口径校准）
 
-1. **上游数据燃料（前期契合 AStudio 金融板块）**：
-   - 对标 Perplexity Finance 形态的实时行情、VIX 情绪、财报摘要与新闻流，逐步替代当前的内置历史特征快照，为 0-Token 量化层与多空辩手提供实时可核查证据源。
-2. **下游分发载体（Personal Agent / MCP Server）**：
-   - 将核心能力封装为标准 MCP 工具：
-     - `run_ic_debate(symbol, holding)` —— 触发一次五步持仓投委会辩论；
-     - `explain_term_by_debate(term)` —— 用多空风控三视角白话翻译金融术语；
-     - `get_latest_verdict(id)` —— 读取最近一次终审结论、护栏命中与失效条件。
-   - 打包进用户的 **Personal Agent**（记忆跨期持仓、风险偏好与个人投研词库），让每一次复盘真正连成闭环。
+> **重要说明**：本项目**未接入 Perplexity**。我们借力的是 **AStudio 金融板块**（国内 Perplexity 形态的金融检索层，含准确行情、财报、公告、新闻与研报摘要，带来源、时间戳与口径标注）的赛道能力与数据形态。
+
+| 阶段 | 形态定位 | 核心能力 | 状态 |
+| :--- | :--- | :--- | :--- |
+| **一期** | **AStudio 金融板块辩论插件** | 借准确数据与国内版 Perplexity 检索形态做证据层；`bianlun-agent` 只做插件中枢：吃带来源证据包 → 多空对撞 → 风控一票否决 → 输出可视化情景卡 | 中枢已落地；证据包自动注入规划中 |
+| **二期** | **标准 MCP 服务** | 封装为标准工具：`run_ic_debate(symbol, holding)` / `explain_term_by_debate(term)` / `get_latest_verdict(id)`，让其他 Agent 反向调用 | 规划中 |
+| **三期** | **Personal Agent 金融助手** | 小豆这类个人 Agent 当管家（长期提醒与复盘），`bianlun-agent` 当投委会大脑（K 线 / 均线 / 波动 / 回撤 / 仓位红线 / 情景推演可视化分析） | 规划中（现阶段导出 MD / JSON 交接包） |
+
+## 四、开发历程与清晰归属（Fable 定结构，AStudio 做工程）
+
+- **架构设计（Fable）**：`agent/` 六层解耦、12 步真辩论流水线、证据包协议、规则护栏与断点续跑方案，沉淀在任务书 [`AGENT_REFACTOR_PLAN.md`](../AGENT_REFACTOR_PLAN.md)。
+- **主力开发（AStudio）**：按 P0 → P2 五阶段重构全仓、补齐流式与 32 项自动化单测、沉淀 `.astudio/skills/stock-brief` 与 `.astudio/skills/debate-review` 两个 Skill，打磨作战室界面、动态 Keynote 与提交材料。

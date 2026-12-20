@@ -553,7 +553,7 @@
       </div>
     </div>
     <div class="hud-controls">
-      <span class="hud-counter" id="slide-counter">01 / 12</span>
+      <span class="hud-counter" id="slide-counter">01 / 13</span>
       <button class="hud-btn" id="btn-notes" onclick="toggleNotes()" title="演讲备注 (N)">备注 N</button>
       <button class="hud-btn" id="btn-grid" onclick="toggleGrid()" title="全部页面 (G)">总览 G</button>
       <button class="hud-btn is-on" id="btn-sfx" onclick="toggleSfx()" title="声效开关 (M)">🔊 声效</button>
@@ -915,8 +915,13 @@
     <section class="slide" data-chapter="08 · 实测实据" data-theme="gold"
       data-notes="节奏 20 秒：不是 PPT 项目，全部是真跑出来的数据！截至 12 月 19 日，TokenDance 后台真实记录了 107+ 次归因调用、119.5K Tokens，随后我们又在线上 HTTPS 地址通过 S256 PKCE OAuth 实跑通完整 5 步辩论。32 项自动化单元测试全部通过，且深度思考模型空流兜底与断点续跑都已落地。">
       <div class="slide-inner">
-        <span class="kicker r" style="--d:0">LIVE PROOF · 真实归因 · 非 Mock 演示</span>
-        <h2 class="title-lg r" style="--d:1">TokenPay <em>真金白银</em> 商业闭环已跑通</h2>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;" class="r" style="--d:0">
+          <div>
+            <span class="kicker">LIVE PROOF · 真实归因 · 非 Mock 演示</span>
+            <h2 class="title-lg" style="margin-top:8px;">TokenPay <em>真金白银</em> 商业闭环已跑通</h2>
+          </div>
+          <span class="pill pill-gold">真实归因 40% + 整合深度 25%</span>
+        </div>
         <div class="grid-4 r" style="--d:2">
           <div class="card-3d card-gold">
             <div class="kpi-num" data-count="107" data-suffix="+">107+</div>
@@ -1023,72 +1028,168 @@
       </div>
     </section>
 
-    <!-- 10 · ECOSYSTEM: ASTUDIO FINANCE -> BIANLUN CORE -> PERSONAL AGENT / MCP -->
-    <section class="slide" data-chapter="10 · 生态升维" data-theme="cyan"
-      data-notes="节奏 30 秒（战略格局升维！）：往更大的生态看——上游，前期可以高度契合 AStudio 金融板块（类似 Perplexity Finance 形态的实时行情、财报、情绪与组合数据），让我们的内置快照升级成实时可核查数据燃料；下游，把辩论 Agent 打包进用户的 Personal Agent，或封装成标准 MCP Server 接入外部任意 Agent！同时我们诚实区分哪些已落地 V2.0、哪些是规划中路线图。">
+    <!-- 10 · ECOSYSTEM: AStudio Evidence Layer -> bianlun-agent Core -> Personal Agent / MCP -->
+    <section class="slide" data-chapter="10 · 生态扣题" data-theme="cyan"
+      data-notes="【30 秒扣题话术】现场很多评委是冲着 AStudio 金融 Agent 题来的，所以我们先讲清定位：我们不重复造一个金融检索页。AStudio 金融板块像国内版 Perplexity，强在准确数据、财报公告和带来源的检索，这就是我们的证据层（我们没接 Perplexity，借的是 AStudio 的赛道能力和数据形态）。辩论 Agent 接过证据，不直接生成一段研报答案，而是围绕用户成本和仓位做多空对撞，风控一票否决，主席写明失效条件。TokenPay 再把每一步变成可归因、可收费的真实调用。最后裁决通过 MCP 交给个人 Agent 做长期复盘。AStudio 给证据，辩论 Agent 给纪律，TokenPay 给真实任务的计分闭环。&#10;&#10;【评委高频追问】&#10;① 接 Perplexity 了吗？没有，形态像国内版 Perplexity，不等于接了 Perplexity；我们用的是 AStudio 金融板块的数据形态和赛道能力。&#10;② AStudio 数据真接了吗？分阶段说：已落地的是辩论中枢和导出包，证据包自动注入在下一档已标规划中，路演展示的是带来源口径的证据包样例。&#10;③ 和 TokenPay 啥关系？每一步决策就是一次真实归因调用，三项必做已落地，不是刷量。">
       <div class="slide-inner">
-        <span class="kicker r" style="--d:0">ECOSYSTEM &amp; MOAT · 上接实时数据 · 下接个人 Agent</span>
-        <h2 class="title-lg r" style="--d:1">不是孤立网页，而是金融智能体的<em>「决策纪律中间件」</em></h2>
-        <div class="r eco-grid" style="--d:2;display:grid;grid-template-columns:1fr auto 1.08fr auto 1fr;gap:12px;align-items:stretch;">
-          <!-- Upstream: AStudio Finance / Perplexity Finance style -->
-          <div class="card-3d card-cyan" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="pill pill-cyan">上游 · 规划对接</span>
-              <span class="mono" style="font-size:10px;color:#7dd3fc;">DATA FUEL</span>
-            </div>
-            <div style="font-size:18px;font-weight:900;">AStudio 金融板块</div>
-            <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(56,189,248,0.35);">
-              <img src="./assets/pplx-finance-ref.jpg" alt="Perplexity Finance 形态参考" style="width:100%;height:118px;object-fit:cover;object-position:top;display:block;opacity:0.92;" />
-            </div>
-            <p style="font-size:12px;line-height:1.6;color:#cbd5e1;">
-              类似 <strong>Perplexity Finance</strong> 形态的结构化金融数据层——实时行情、VIX 情绪、财报与新闻摘要，作为后续替代内置快照的<strong>实时证据源</strong>。
-            </p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;" class="r" style="--d:0">
+          <div>
+            <span class="kicker">AStudio 金融 Agent 题 × TokenPay · 核心扣题页</span>
+            <h2 class="title-lg" style="margin-top:8px;">从 <em>AStudio 插件</em>，到 <em>MCP</em>，再到 <em>Personal Agent</em> 金融助手</h2>
           </div>
-          <div class="eco-arrow">➜</div>
-          <!-- Core: bianlun-agent -->
-          <div class="card-3d card-gold reticle" style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="pill pill-gold">中枢 · 已落地 V2.0</span>
-              <span class="mono" style="font-size:10px;color:var(--gold-hi);">CORE ENGINE</span>
-            </div>
-            <div style="font-size:20px;font-weight:900;" class="gold-txt">辩论 Agent 决策核</div>
-            <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#f1f5f9;">
-              <div style="padding:8px 10px;border-radius:8px;background:rgba(230,184,92,0.12);border-left:3px solid var(--gold);">🧮 0-Token 纯代码量化与情景统计</div>
-              <div style="padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.12);border-left:3px solid var(--bull);">⚔️ 5 步异构多空对撞 + 辩论通识翻译</div>
-              <div style="padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.12);border-left:3px solid var(--bear);">🛡️ 6 道硬代码护栏 + 结论留痕导出</div>
-              <div style="padding:8px 10px;border-radius:8px;background:rgba(56,189,248,0.1);border-left:3px solid var(--cyan);">🧩 已沉淀 2 个 AStudio Skill</div>
-            </div>
-          </div>
-          <div class="eco-arrow">➜</div>
-          <!-- Downstream: Personal Agent & MCP -->
-          <div class="card-3d card-green" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="pill pill-green">下游 · 规划封装</span>
-              <span class="mono" style="font-size:10px;color:var(--bear-hi);">DISTRIBUTION</span>
-            </div>
-            <div style="font-size:18px;font-weight:900;">Personal Agent / MCP</div>
-            <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;color:#cbd5e1;margin-top:4px;">
-              <div class="mono" style="padding:8px 10px;border-radius:8px;background:rgba(4,9,18,0.85);border:1px solid rgba(16,185,129,0.3);color:#a7f3d0;">
-                run_ic_debate(symbol, holding)<br/>
-                explain_term_by_debate(term)<br/>
-                get_latest_verdict(id)
-              </div>
-              <p style="line-height:1.6;">
-                • 打包进用户的 <strong>Personal Agent</strong>（跨期记住持仓与认知词库）<br/>
-                • 封装标准 <strong>MCP 工具</strong>，被任意外部 Agent（小豆 / AStudio / Claude）反向调用<br/>
-                • 独立 <strong>OCR 插件</strong>（逐格置信度 + 人工确认）
-              </p>
-            </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-cyan">AStudio 深度 25%</span>
+            <span class="pill pill-gold">TokenPay 归因 40% + 整合 25%</span>
           </div>
         </div>
-        <div class="r" style="--d:3;font-size:12px;color:var(--muted);">
-          诚实边界：当前已落地为 AStudio 原生 Web 应用 + 2 个可复用 Skill（导出 MD/JSON 交接）；AStudio 实时金融数据对接、MCP Server 与独立 OCR 插件属于下一阶段规划。
+        <p class="lead r" style="--d:1;font-size:15px;">
+          <strong style="color:#fff;">AStudio 给准确证据，辩论 Agent 给多空裁决与风控纪律，Personal Agent 给长期记忆。</strong>
+          （未接入 Perplexity —— 借力 AStudio 金融板块的国内版 Perplexity 检索形态与准确数据）
+        </p>
+
+        <div class="r eco-grid" style="--d:2;display:grid;grid-template-columns:1fr auto 1.08fr auto 1fr;gap:12px;align-items:stretch;">
+          <!-- Left: AStudio Finance Evidence Layer -->
+          <div class="card-3d card-cyan" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-cyan">左｜证据层 · 眼睛</span>
+              <span class="mono" style="font-size:10px;color:#7dd3fc;">ASTUDIO FINANCE</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;">AStudio 金融板块</div>
+            <!-- Crisp custom evidence-packet SVG (no Perplexity screenshot) -->
+            <div style="padding:10px 12px;border-radius:10px;background:rgba(4,12,24,0.88);border:1px solid rgba(56,189,248,0.34);font-size:11.5px;display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;color:#7dd3fc;" class="mono"><span>EVIDENCE PACKET</span><span>带来源 / 时间戳</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                <span class="pill" style="font-size:10px;padding:2px 8px;">准确行情</span>
+                <span class="pill" style="font-size:10px;padding:2px 8px;">财报</span>
+                <span class="pill" style="font-size:10px;padding:2px 8px;">公告</span>
+                <span class="pill" style="font-size:10px;padding:2px 8px;">新闻</span>
+                <span class="pill" style="font-size:10px;padding:2px 8px;">研报摘要</span>
+              </div>
+              <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">国内 Perplexity 形态的金融检索层 · 口径标注</div>
+            </div>
+            <p style="font-size:12.2px;line-height:1.62;color:#cbd5e1;margin-top:auto;">
+              <strong>定位：证据源。</strong>不是我们的竞品，而是赛道给我们的武器——我们不重复造一个金融检索页。
+            </p>
+          </div>
+
+          <div class="eco-arrow">➜</div>
+
+          <!-- Middle: bianlun-agent Discipline Core -->
+          <div class="card-3d card-gold reticle" style="display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-gold">中｜纪律中枢 · 已落地</span>
+              <span class="mono" style="font-size:10px;color:var(--gold-hi);">CORE ENGINE</span>
+            </div>
+            <div style="font-size:19px;font-weight:900;" class="gold-txt">bianlun-agent（决策中枢）</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#f1f5f9;">
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(230,184,92,0.12);border-left:3px solid var(--gold);">📄 吃同一份带来源的证据包开庭</div>
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(239,68,68,0.12);border-left:3px solid var(--bull);">⚔️ 多头进攻 × 空头拆台 → 核心对撞</div>
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(16,185,129,0.12);border-left:3px solid var(--bear);">🛡️ 风控一票否决 → 主席终审留痕</div>
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(56,189,248,0.1);border-left:3px solid var(--cyan);">📊 评级 + 置信度 + 风险清单 + 失效条件 + 情景卡</div>
+            </div>
+            <p style="font-size:12.2px;line-height:1.58;color:#fde68a;margin-top:auto;">
+              <strong>定位：</strong>把“检索答案”升级为“可审计的投研裁决”。
+            </p>
+          </div>
+
+          <div class="eco-arrow">➜</div>
+
+          <!-- Right: Personal Agent / MCP Memory Layer -->
+          <div class="card-3d card-green" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-green">右｜记忆层 · 规划封装</span>
+              <span class="mono" style="font-size:10px;color:var(--bear-hi);">MCP / AGENT</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;">Personal Agent / MCP</div>
+            <div class="mono" style="padding:9px 11px;border-radius:8px;background:rgba(4,9,18,0.88);border:1px solid rgba(16,185,129,0.32);color:#a7f3d0;font-size:11px;line-height:1.7;">
+              <div><strong>run_ic_debate</strong> → 触发完整投委会</div>
+              <div><strong>explain_term_by_debate</strong> → 教小白术语</div>
+              <div><strong>get_latest_verdict</strong> → 读裁决做盘前复盘</div>
+            </div>
+            <p style="font-size:12.2px;line-height:1.62;color:#cbd5e1;margin-top:auto;">
+              小豆等个人 Agent 接口开放后双向连接；<strong>现阶段先导出 MD / JSON 交接包</strong>。
+            </p>
+          </div>
+        </div>
+
+        <div class="r" style="--d:3;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:rgba(230,184,92,0.08);border:1px solid rgba(230,184,92,0.3);">
+          <div style="font-size:14.5px;font-weight:900;" class="gold-txt">「插件有入口，MCP 有协议，Personal Agent 有记忆。」</div>
+          <div style="font-size:11.5px;color:#cbd5e1;">
+            <span class="pill pill-green" style="font-size:10px;padding:2px 8px;margin-right:4px;">已落地</span>辩论流水线 / 风控护栏 / TokenPay 三项必做
+            <span style="margin:0 6px;opacity:.4;">|</span>
+            <span class="pill pill-cyan" style="font-size:10px;padding:2px 8px;margin-right:4px;">规划中</span>AStudio 证据包自动注入 / MCP 双向调用 / 小豆直连
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 11 · BUSINESS MODEL & COMPLIANCE BOUNDARIES -->
-    <section class="slide" data-chapter="11 · 商业与边界" data-theme="gold"
+    <!-- 11 · PRODUCT EVOLUTION (3 STAGES) & BUILD HISTORY (Fable x AStudio) -->
+    <section class="slide" data-chapter="11 · 演进与历程" data-theme="gold"
+      data-notes="节奏 25 秒（把前中后期讲清，归属讲实！）：&#10;① 产品走向分三期，不混成“已经全接通”：一期做 AStudio 金融板块里的辩论插件（现场扣题最稳）；二期封成标准 MCP 服务给别的 Agent 调；三期装进 Personal Agent 当金融助手——Personal Agent 是管家，我们是它的投委会大脑。&#10;② 开发历程讲归属：架构由 Fable 先行设计（agent 六层解耦、证据包协议、规则护栏与断点续跑，全写进任务书 AGENT_REFACTOR_PLAN.md）；随后由 AStudio 主力开发落地（P0 到 P2 五阶段重构全仓、补齐流式与测试、沉淀 2 个 Skill、打磨界面与动态 PPT）。Fable 定结构，AStudio 做工程！">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">ROADMAP &amp; BUILD LOG · 产品三阶段走向 × 开发归属</span>
+        <h2 class="title-lg r" style="--d:1">清晰的前中后期走向，<em>可追溯的工程归属</em></h2>
+
+        <!-- Top: 3-stage product evolution -->
+        <div class="grid-3 r" style="--d:2">
+          <div class="card-3d card-cyan" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-cyan">一期 · 切入插件</span>
+              <span class="mono" style="font-size:10.5px;color:#7dd3fc;">STAGE 01</span>
+            </div>
+            <div style="font-size:17px;font-weight:900;">AStudio 金融板块辩论插件</div>
+            <p style="font-size:12.6px;line-height:1.65;color:#cbd5e1;">
+              借 AStudio 准确数据与国内版 Perplexity 检索形态做证据层；我们做插件中枢：<strong>吃证据包 → 多空对撞 → 风控否决 → 情景卡</strong>。现场扣题最稳。
+            </p>
+          </div>
+          <div class="card-3d card-gold" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-gold">二期 · 协议化</span>
+              <span class="mono" style="font-size:10.5px;color:var(--gold-hi);">STAGE 02</span>
+            </div>
+            <div style="font-size:17px;font-weight:900;">转标准 MCP 服务</div>
+            <p style="font-size:12.6px;line-height:1.65;color:#cbd5e1;">
+              封装为标准工具：<span class="mono" style="font-size:11.5px;color:#fce2a6;">run_ic_debate</span> / <span class="mono" style="font-size:11.5px;color:#fce2a6;">explain_term_by_debate</span> / <span class="mono" style="font-size:11.5px;color:#fce2a6;">get_latest_verdict</span>。让其他 Agent 反向调用我们，不再只靠人点网页。
+            </p>
+          </div>
+          <div class="card-3d card-green" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-green">三期 · 终局形态</span>
+              <span class="mono" style="font-size:10.5px;color:var(--bear-hi);">STAGE 03</span>
+            </div>
+            <div style="font-size:17px;font-weight:900;">Personal Agent 金融助手</div>
+            <p style="font-size:12.6px;line-height:1.65;color:#cbd5e1;">
+              小豆这类个人 Agent 负责长期提醒与复盘；我们负责<strong>量化可视化大脑</strong>（K 线/均线/波动/回撤/仓位红线/情景推演）。<strong>Personal Agent 是管家，我们是投委会大脑。</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom: Build history attribution (Fable x AStudio) -->
+        <div class="card-3d card-gold reticle r" style="--d:3;padding:16px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="font-size:15.5px;font-weight:900;color:var(--gold-hi);">🛠️ 开发历程与归属：Fable 定结构，AStudio 做工程</div>
+            <span class="pill pill-gold">仓库任务书 · 阶段轨迹 · Skill 记录全程可查</span>
+          </div>
+          <div class="grid-2" style="gap:14px;">
+            <div style="padding:12px 14px;border-radius:10px;background:rgba(4,9,20,0.78);border:1px solid rgba(56,189,248,0.28);">
+              <div class="mono" style="font-size:10.5px;color:#7dd3fc;margin-bottom:4px;">ARCHITECTURE · FABLE 先行设计</div>
+              <div style="font-size:13px;line-height:1.62;color:#e2e8f0;">
+                完成 <span class="mono">agent/</span> 六层解耦、12 步真辩论流水线、证据包协议、规则护栏与断点续跑方案，全部沉淀为 <span class="mono">AGENT_REFACTOR_PLAN.md</span> 任务书。
+              </div>
+            </div>
+            <div style="padding:12px 14px;border-radius:10px;background:rgba(4,9,20,0.78);border:1px solid rgba(230,184,92,0.34);">
+              <div class="mono" style="font-size:10.5px;color:var(--gold-hi);margin-bottom:4px;">ENGINEERING · ASTUDIO 主力开发落地</div>
+              <div style="font-size:13px;line-height:1.62;color:#e2e8f0;">
+                按 P0 → P2 五阶段重构全仓、补齐流式与 32 项单测、沉淀 <span class="mono">stock-brief</span> / <span class="mono">debate-review</span> 两个 Skill，打磨作战室界面与提交材料。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · BUSINESS MODEL & COMPLIANCE BOUNDARIES -->
+    <section class="slide" data-chapter="12 · 商业与边界" data-theme="gold"
       data-notes="节奏 20 秒：商业化和合规同样克制清晰。三层收入：C 端按次 Token 调用（TokenPay 已跑通）、辩论通识与个人词库订阅、以及 B 端投教机构/MCP 白标赋能。同时严守四条红线——不下单、不承诺收益、不做持牌投顾、数据口径全程透明标注。">
       <div class="slide-inner">
         <span class="kicker r" style="--d:0">BUSINESS &amp; GOVERNANCE · 可持续商业化与合规底线</span>
@@ -1136,20 +1237,21 @@
       </div>
     </section>
 
-    <!-- 12 · FINALE -->
-    <section class="slide" data-chapter="12 · 终章" data-theme="gold"
-      data-notes="收尾 15 秒：谢谢各位评委！我们想做的不止是一个会吵架的 AI 工具，而是让每个普通人在冲进市场前，都能先拥有一座 24 小时私人投委会。现在可以直接打开右上角链接，输入任意股票一起敲槌开庭！">
+    <!-- 13 · FINALE -->
+    <section class="slide" data-chapter="13 · 终章" data-theme="gold"
+      data-notes="【收尾台词】前期我们是 AStudio 金融板块上的一个辩论插件，后期把同一套裁决能力封成 MCP，最终装进你的个人 Agent，让它不只是陪你聊天，而是能帮你看仓位、算风险、做复盘的金融助手。谢谢各位评委，欢迎现场打开 Demo 敲槌开庭！">
       <div class="slide-inner" style="align-items:center;text-align:center;">
         <div class="r" style="--d:0;position:relative;display:inline-flex;align-items:center;justify-content:center;">
           <div style="position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(230,184,92,0.38),transparent 70%);filter:blur(10px);"></div>
           <img src="./assets/bianlun-logo.png" alt="辩论 Agent 徽章" style="position:relative;width:118px;height:118px;border-radius:22px;border:2px solid rgba(230,184,92,0.75);box-shadow:0 20px 60px rgba(0,0,0,0.8);" />
         </div>
         <span class="kicker r" style="--d:1">THANK YOU · HACKFLOWS·S1 FINALIST</span>
-        <h2 class="title-lg r" style="--d:2;max-width:920px;">
+        <h2 class="title-lg r" style="--d:2;max-width:940px;">
           让每个普通人在入市前，<br/>先拥有一座 <em>24 小时私人投委会</em>
         </h2>
-        <p class="lead r" style="--d:3;text-align:center;max-width:680px;">
-          可核查的数据 · 有规则的吵架 · 写清失效条件的纪律 · 越吵越懂的金融通识。
+        <p class="lead r" style="--d:3;text-align:center;max-width:780px;font-size:15px;">
+          前期是 AStudio 金融板块上的辩论插件，中期封成标准 MCP，终局装进你的 Personal Agent——<br/>
+          不只是陪你聊天，而是帮你<strong style="color:#fce2a6;">看仓位、算风险、做复盘</strong>的金融助手。
         </p>
         <div class="grid-3 r" style="--d:4;width:100%;max-width:1040px;margin-top:4px;">
           <div class="card-3d" style="padding:14px 16px;text-align:left;cursor:pointer;" onclick="copyText('https://xiao44119-sketch.github.io/bianlun-agent/')">
@@ -1199,7 +1301,7 @@
   <!-- Overview Grid (G) -->
   <div class="overlay-grid" id="overview-grid">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="font-size:20px;font-weight:900;">全部 12 页路演总览</h3>
+      <h3 style="font-size:20px;font-weight:900;">全部 13 页路演总览</h3>
       <button class="hud-btn" onclick="toggleGrid()">关闭 (Esc / G)</button>
     </div>
     <div class="ov-cards" id="ov-cards"></div>
