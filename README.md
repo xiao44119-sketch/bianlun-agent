@@ -56,6 +56,8 @@
 - **16:9 作战室主视觉 / Gallery 封面**：[`public/assets/bianlun-hero.png`](./public/assets/bianlun-hero.png)
 - **AStudio 原生执行记录 & 可复用 Skill**：[`docs/astudio-log/refactor-summary.md`](./docs/astudio-log/refactor-summary.md)、[`.astudio/skills/stock-brief/SKILL.md`](./.astudio/skills/stock-brief/SKILL.md)、[`.astudio/skills/debate-review/SKILL.md`](./.astudio/skills/debate-review/SKILL.md)
 - **在线演示 Demo（GitHub Pages HTTPS）**：[`https://xiao44119-sketch.github.io/bianlun-agent/`](https://xiao44119-sketch.github.io/bianlun-agent/)（点右上角 **TokenPay** 一键 PKCE OAuth 授权即可实扣归因）
+- **决赛路演动态 Keynote PPT**：[`https://xiao44119-sketch.github.io/bianlun-agent/pitch/`](https://xiao44119-sketch.github.io/bianlun-agent/pitch/)（离线版：[`pitch-deck/index.html`](./pitch-deck/index.html)｜含「2B 法则」吵着学现场互动、`RISK VETO` 红章强刹演示与演讲逐字备注）
+- **「辩论通识」与生态对接路线图**：[`docs/DEBATE_LITERACY_ROADMAP.md`](./docs/DEBATE_LITERACY_ROADMAP.md)（小白三句话 → 通识微课程 → 个人词库 → AStudio 金融数据 / Personal Agent & MCP）
 - **TokenPay 接入核对清单**：[`docs/tokenpay-checklist.md`](./docs/tokenpay-checklist.md)（绑定唯一 APP URL：`https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1`）
 
 ---

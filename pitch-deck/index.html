@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>辩论 Agent · BIANLUN IC — HackFlows·S1 决赛路演动态 Keynote</title>
+  <style>
+    :root {
+      --bg: #04070e;
+      --bg-2: #0a1020;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #e6b85c;
+      --gold-hi: #fce2a6;
+      --gold-deep: #9c6b19;
+      --bull: #ef4444;
+      --bull-hi: #fca5a5;
+      --bear: #10b981;
+      --bear-hi: #6ee7b7;
+      --cyan: #38bdf8;
+      --line: rgba(230, 184, 92, 0.24);
+      --glass: linear-gradient(155deg, rgba(16, 23, 41, 0.84), rgba(6, 10, 20, 0.92));
+      --sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ============ Live 3D Ambient Stage Canvas ============ */
+    #stage-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+    .stage-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%, rgba(230,184,92,0.08), transparent 62%),
+        radial-gradient(ellipse 75% 70% at 50% 100%, rgba(0,0,0,0.72), transparent 68%),
+        radial-gradient(circle at 50% 50%, transparent 45%, rgba(2,4,10,0.62) 100%);
+    }
+
+    /* ============ Top Minimal HUD ============ */
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 58px;
+      padding: 0 clamp(18px, 3vw, 44px);
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(4,7,14,0.82), rgba(4,7,14,0));
+    }
+    .brand-mini {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer;
+    }
+    .brand-mini img {
+      width: 30px; height: 30px; border-radius: 7px; object-fit: cover;
+      border: 1px solid rgba(230,184,92,0.58);
+      box-shadow: 0 0 18px rgba(230,184,92,0.28);
+    }
+    .brand-mini .bm-title {
+      font-weight: 800; font-size: 13px; letter-spacing: 0.06em; color: #fff;
+    }
+    .brand-mini .bm-sub {
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--gold);
+    }
+    .hud-controls {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hud-btn {
+      height: 30px; padding: 0 11px; border-radius: 7px;
+      border: 1px solid rgba(230,184,92,0.24);
+      background: rgba(10,16,30,0.68);
+      backdrop-filter: blur(10px);
+      color: #cbd5e1; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; transition: all .2s var(--ease);
+    }
+    .hud-btn:hover {
+      border-color: var(--gold); color: var(--gold-hi);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(230,184,92,0.18);
+    }
+    .hud-btn.is-on {
+      border-color: var(--gold); color: var(--gold-hi);
+      background: rgba(230,184,92,0.14);
+    }
+    .hud-counter {
+      font-family: var(--mono); font-size: 11.5px; color: var(--gold-hi);
+      padding: 0 8px; letter-spacing: 0.08em;
+    }
+
+    /* ============ Slide Viewport & 3D Transitions ============ */
+    .deck {
+      position: fixed; inset: 0; z-index: 10;
+      perspective: 1600px;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(66px, 7.5vh, 88px) clamp(24px, 5vw, 84px) clamp(62px, 7.2vh, 82px);
+      display: flex; flex-direction: column; justify-content: center;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translate3d(8%, 0, -90px) rotateY(-5deg) scale(0.96);
+      filter: blur(6px);
+      transition:
+        opacity .68s var(--ease),
+        transform .78s var(--ease),
+        filter .6s var(--ease),
+        visibility .68s;
+      will-change: transform, opacity;
+    }
+    .slide.is-prev {
+      transform: translate3d(-8%, 0, -90px) rotateY(5deg) scale(0.96);
+    }
+    .slide.is-active {
+      opacity: 1; visibility: visible; pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+      filter: blur(0);
+    }
+
+    .slide-inner {
+      width: 100%; max-width: 1360px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 24px);
+    }
+
+    /* Staggered element choreography */
+    .r {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity .62s var(--ease), transform .72s var(--ease);
+      transition-delay: calc(var(--d, 0) * 85ms + 120ms);
+    }
+    .slide.is-active .r {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+
+    /* ============ Typography & Kicker ============ */
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      width: fit-content;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1px solid rgba(230,184,92,0.42);
+      background: rgba(230,184,92,0.09);
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--gold-hi);
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 10px var(--gold);
+    }
+    .title-hero {
+      font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+      font-weight: 900; line-height: 1.05; letter-spacing: -0.02em;
+      background: linear-gradient(125deg, #ffffff 10%, #fce2a6 52%, #e6b85c 95%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 14px 36px rgba(230,184,92,0.22));
+    }
+    .title-lg {
+      font-size: clamp(1.85rem, 3.6vw, 3.05rem);
+      font-weight: 900; line-height: 1.16; letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+    .title-lg em, .gold-txt {
+      font-style: normal;
+      background: linear-gradient(110deg, #fff5d6, #e6b85c);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead {
+      font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+      line-height: 1.68; color: #cbd5e1; max-width: 820px;
+    }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* ============ 3D Glass Cards & Tilt Sheen ============ */
+    .card-3d {
+      position: relative; overflow: hidden;
+      border-radius: 16px;
+      padding: clamp(16px, 2vw, 24px);
+      background: var(--glass);
+      border: 1px solid rgba(230,184,92,0.22);
+      border-top: 1.5px solid rgba(252,226,166,0.38);
+      border-bottom: 2.5px solid rgba(0,0,0,0.75);
+      box-shadow:
+        0 22px 54px rgba(0,0,0,0.58),
+        inset 0 1px 0 rgba(255,248,224,0.14);
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform .22s var(--ease), border-color .22s ease, box-shadow .22s ease;
+    }
+    .card-3d::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(252,226,166,0.14), transparent 62%);
+      opacity: 0; transition: opacity .25s ease;
+    }
+    .card-3d:hover::before { opacity: 1; }
+    .card-3d:hover {
+      border-color: rgba(230,184,92,0.52);
+      box-shadow: 0 28px 64px rgba(0,0,0,0.68), 0 0 28px rgba(230,184,92,0.14);
+    }
+    .card-red {
+      border-left: 3.5px solid var(--bull);
+      background: radial-gradient(320px 150px at 0% 0%, rgba(239,68,68,0.18), transparent 65%), var(--glass);
+    }
+    .card-green {
+      border-left: 3.5px solid var(--bear);
+      background: radial-gradient(320px 150px at 0% 0%, rgba(16,185,129,0.16), transparent 65%), var(--glass);
+    }
+    .card-gold {
+      border-left: 3.5px solid var(--gold);
+      background: radial-gradient(380px 160px at 10% 0%, rgba(230,184,92,0.18), transparent 68%), var(--glass);
+    }
+    .card-cyan {
+      border-left: 3.5px solid var(--cyan);
+      background: radial-gradient(340px 150px at 0% 0%, rgba(56,189,248,0.16), transparent 65%), var(--glass);
+    }
+
+    /* Reticle corners */
+    .reticle { position: relative; }
+    .reticle::after {
+      content: ''; position: absolute; right: -1px; bottom: -1px;
+      width: 12px; height: 12px;
+      border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    /* Layout Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 24px); align-items: stretch; }
+    .grid-2-wide-l { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: clamp(14px, 2vw, 24px); align-items: center; }
+    .grid-2-wide-r { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(14px, 2vw, 24px); align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.8vw, 20px); align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.4vw, 18px); align-items: stretch; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-2-wide-l, .grid-2-wide-r, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .slide { overflow-y: auto; justify-content: flex-start; }
+    }
+
+    /* Chips / Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+      white-space: nowrap; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #e2e8f0;
+    }
+    .pill-gold { border-color: rgba(230,184,92,0.52); background: rgba(230,184,92,0.14); color: var(--gold-hi); }
+    .pill-red { border-color: rgba(239,68,68,0.52); background: rgba(239,68,68,0.14); color: #fecaca; }
+    .pill-green { border-color: rgba(16,185,129,0.52); background: rgba(16,185,129,0.14); color: #a7f3d0; }
+    .pill-cyan { border-color: rgba(56,189,248,0.52); background: rgba(56,189,248,0.14); color: #bae6fd; }
+
+    /* Interactive Action Buttons */
+    .cta-gold {
+      position: relative; overflow: hidden;
+      padding: 10px 20px; border-radius: 10px;
+      background: linear-gradient(115deg, #f6da8d 0%, #e6b85c 52%, #c18723 100%);
+      color: #090d16; font-weight: 900; font-size: 13.5px; letter-spacing: 0.03em;
+      border: 1px solid rgba(255,244,214,0.75);
+      box-shadow: 0 10px 28px rgba(230,184,92,0.34), inset 0 1px 0 rgba(255,255,255,0.5);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform .18s var(--ease), box-shadow .18s ease;
+    }
+    .cta-gold::after {
+      content: ''; position: absolute; top: -30%; bottom: -30%; left: -40%; width: 35%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-18deg);
+      animation: sheen 3.6s ease-in-out infinite;
+    }
+    .cta-gold:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 36px rgba(230,184,92,0.52); }
+    @keyframes sheen { 0% { left: -45%; opacity: 0; } 22% { opacity: 1; } 55%, 100% { left: 140%; opacity: 0; } }
+
+    .cta-ghost {
+      padding: 9px 16px; border-radius: 10px;
+      border: 1px solid rgba(230,184,92,0.36);
+      background: rgba(12,18,34,0.76); color: var(--gold-hi);
+      font-weight: 700; font-size: 12.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all .18s var(--ease);
+    }
+    .cta-ghost:hover { border-color: var(--gold); background: rgba(230,184,92,0.14); transform: translateY(-1px); }
+
+    /* ============ Slide 1: Cover ============ */
+    .cover-wrap {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 42px; align-items: center;
+    }
+    @media (max-width: 980px) { .cover-wrap { grid-template-columns: 1fr; text-align: center; } }
+    .cover-crest-stage {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      height: clamp(250px, 42vh, 410px);
+    }
+    .crest-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(230,184,92,0.28);
+      animation: spinSlow 28s linear infinite;
+    }
+    .crest-ring.r1 { width: 92%; aspect-ratio: 1; border-style: dashed; }
+    .crest-ring.r2 { width: 74%; aspect-ratio: 1; border-color: rgba(230,184,92,0.52); animation-direction: reverse; animation-duration: 18s; }
+    .crest-ring.r2::before {
+      content: ''; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 18px var(--gold);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .crest-img {
+      position: relative; z-index: 2; width: min(62%, 255px); border-radius: 26px;
+      border: 2px solid rgba(230,184,92,0.72);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.8), 0 0 60px rgba(230,184,92,0.34);
+      animation: floatY 5.2s ease-in-out infinite;
+    }
+    @keyframes floatY { 0%,100% { transform: translateY(0) rotateY(-4deg); } 50% { transform: translateY(-12px) rotateY(4deg); } }
+    .cover-bg-img {
+      position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        linear-gradient(96deg, rgba(4,7,14,0.96) 0%, rgba(4,7,14,0.86) 56%, rgba(4,7,14,0.72) 100%),
+        url('./assets/bianlun-hero.png') 66% center / cover no-repeat;
+      opacity: 0.55;
+      filter: blur(1px);
+    }
+
+    /* ============ Slide 4: Toggle Compare ============ */
+    .mode-switch {
+      display: inline-flex; padding: 4px; border-radius: 11px;
+      background: rgba(5,9,18,0.88); border: 1px solid rgba(230,184,92,0.28);
+      gap: 4px; width: fit-content;
+    }
+    .mode-tab {
+      padding: 8px 18px; border-radius: 8px; border: 0;
+      background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: all .24s var(--ease);
+    }
+    .mode-tab.is-active {
+      background: linear-gradient(120deg, rgba(230,184,92,0.26), rgba(230,184,92,0.12));
+      color: var(--gold-hi);
+      box-shadow: inset 0 0 0 1px rgba(230,184,92,0.58);
+    }
+
+    /* ============ Slide 5: 2B Rule Mini-Debate ============ */
+    .debate-line {
+      opacity: 0.25; transform: translateX(16px);
+      transition: opacity .45s var(--ease), transform .45s var(--ease), box-shadow .3s ease;
+    }
+    .debate-line.is-shown {
+      opacity: 1; transform: translateX(0);
+    }
+    .debate-line.is-focus {
+      box-shadow: 0 0 0 1.5px rgba(230,184,92,0.72), 0 16px 36px rgba(0,0,0,0.6);
+    }
+    .tug-bar {
+      position: relative; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(239,68,68,0.9), rgba(230,184,92,0.45) 50%, rgba(16,185,129,0.9));
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+      margin-top: 6px;
+    }
+    .tug-dot {
+      position: absolute; top: 50%; width: 16px; height: 16px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: #fffbeb; border: 2px solid var(--gold);
+      box-shadow: 0 0 16px var(--gold);
+      transition: left .55s var(--ease);
+    }
+    .quiz-btn {
+      padding: 8px 12px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(12,18,34,0.8); color: #e2e8f0;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      text-align: left; transition: all .18s ease;
+    }
+    .quiz-btn:hover { border-color: var(--gold); }
+    .quiz-btn.ok { border-color: var(--bear); background: rgba(16,185,129,0.2); color: #a7f3d0; }
+    .quiz-btn.bad { border-color: var(--bull); background: rgba(239,68,68,0.2); color: #fecaca; }
+
+    /* Candlestick animation */
+    .candle-draw {
+      stroke-dasharray: 900; stroke-dashoffset: 900;
+      transition: stroke-dashoffset 1.4s var(--ease);
+    }
+    .slide.is-active .candle-draw { stroke-dashoffset: 0; }
+    .two-b-pulse { animation: pulse2b 1.8s ease-in-out infinite; }
+    @keyframes pulse2b { 0%,100% { r: 7; opacity: 0.95; } 50% { r: 12; opacity: 0.4; } }
+
+    /* ============ Device Showcase Frame ============ */
+    .device-frame {
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1.5px solid rgba(230,184,92,0.45);
+      background: #060a14;
+      box-shadow: 0 30px 76px rgba(0,0,0,0.75), 0 0 42px rgba(230,184,92,0.16);
+      transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
+      transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+    }
+    .device-frame:hover {
+      transform: perspective(1200px) rotateY(0deg) rotateX(0deg) scale(1.015);
+      box-shadow: 0 34px 86px rgba(0,0,0,0.82), 0 0 54px rgba(230,184,92,0.24);
+    }
+    .device-bar {
+      height: 26px; padding: 0 12px;
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, #161f33, #0b1120);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .device-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .device-url {
+      margin-left: 10px; font-family: var(--mono); font-size: 10px; color: #94a3b8;
+    }
+    .device-frame img {
+      display: block; width: 100%; height: auto; max-height: 46vh; object-fit: cover; object-position: top;
+    }
+
+    /* ============ Slide 7: Live Veto Stamp Slam ============ */
+    .veto-stamp-live {
+      position: absolute; top: 44px; right: 24px; z-index: 8;
+      padding: 8px 18px; border: 3px solid #ef4444; border-radius: 6px;
+      background: rgba(239,68,68,0.22); backdrop-filter: blur(4px);
+      color: #fecaca; font-family: var(--mono); font-weight: 900; font-size: 16px;
+      letter-spacing: 0.1em;
+      transform: rotate(-10deg) scale(2.4); opacity: 0; pointer-events: none;
+      box-shadow: 0 0 38px rgba(239,68,68,0.55);
+      transition: transform .36s cubic-bezier(0.18, 1.4, 0.36, 1), opacity .22s ease;
+    }
+    .veto-stamp-live.is-slammed {
+      transform: rotate(-8deg) scale(1); opacity: 1;
+    }
+    .shake { animation: microShake .32s ease; }
+    @keyframes microShake {
+      0%,100% { transform: translate(0,0); }
+      20% { transform: translate(-6px, 3px); }
+      40% { transform: translate(6px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+
+    /* ============ KPI Numbers ============ */
+    .kpi-num {
+      font-family: var(--mono); font-weight: 900;
+      font-size: clamp(2rem, 3.8vw, 3.3rem); line-height: 1.05;
+      background: linear-gradient(120deg, #ffffff, #fce2a6 60%, #e6b85c);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .kpi-label { font-size: 12.5px; color: #cbd5e1; margin-top: 6px; font-weight: 700; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+    /* ============ Bottom Progress Dock ============ */
+    .hud-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 50px;
+      padding: 0 clamp(18px, 3vw, 44px);
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 40;
+      background: linear-gradient(0deg, rgba(4,7,14,0.88), rgba(4,7,14,0));
+    }
+    .progress-track {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 3px;
+      background: rgba(255,255,255,0.08); z-index: 45;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #c18723, #fce2a6, #38bdf8);
+      box-shadow: 0 0 12px rgba(230,184,92,0.8);
+      transition: width .45s var(--ease);
+    }
+    .dots { display: flex; align-items: center; gap: 7px; }
+    .dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      border: 0; background: rgba(255,255,255,0.22); cursor: pointer;
+      transition: all .28s var(--ease);
+    }
+    .dot:hover { background: rgba(230,184,92,0.65); }
+    .dot.is-active {
+      width: 26px; background: var(--gold);
+      box-shadow: 0 0 12px rgba(230,184,92,0.75);
+    }
+    .chapter-tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .nav-arrows { display: flex; gap: 8px; }
+
+    /* ============ Overview Grid Overlay (G) ============ */
+    .overlay-grid {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(4,7,14,0.92); backdrop-filter: blur(18px);
+      display: none; flex-direction: column; padding: 32px 48px; overflow-y: auto;
+    }
+    .overlay-grid.is-open { display: flex; }
+    .ov-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px; margin-top: 20px;
+    }
+    .ov-item {
+      padding: 16px; border-radius: 12px; cursor: pointer;
+      background: rgba(14,20,36,0.88);
+      border: 1px solid rgba(230,184,92,0.24);
+      transition: all .2s var(--ease);
+    }
+    .ov-item:hover, .ov-item.is-cur {
+      border-color: var(--gold); transform: translateY(-3px);
+      background: rgba(230,184,92,0.12);
+    }
+
+    /* ============ Speaker Notes Drawer (N) ============ */
+    .notes-drawer {
+      position: fixed; right: 20px; bottom: 58px; width: min(440px, calc(100vw - 40px));
+      z-index: 70; border-radius: 14px; padding: 16px 18px;
+      background: rgba(8,12,24,0.95); backdrop-filter: blur(16px);
+      border: 1px solid rgba(230,184,92,0.48);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.8);
+      display: none;
+    }
+    .notes-drawer.is-open { display: block; animation: noteIn .24s var(--ease); }
+    @keyframes noteIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============ Ecosystem Orbit Arrows ============ */
+    .eco-arrow {
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-family: var(--mono); font-size: 20px;
+      animation: arrowPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes arrowPulse { 0%,100% { opacity: 0.45; transform: translateX(0); } 50% { opacity: 1; transform: translateX(5px); } }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 90; padding: 8px 18px; border-radius: 999px;
+      background: rgba(16,185,129,0.22); border: 1px solid rgba(16,185,129,0.6);
+      color: #a7f3d0; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all .24s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+  <div class="stage-vignette"></div>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="brand-mini" onclick="goTo(0)" title="返回封面">
+      <img src="./assets/bianlun-logo.png" alt="辩论 Agent 徽章" />
+      <div>
+        <div class="bm-title">辩论 Agent · BIANLUN IC</div>
+        <div class="bm-sub">HACKFLOWS·S1 决赛路演</div>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <span class="hud-counter" id="slide-counter">01 / 12</span>
+      <button class="hud-btn" id="btn-notes" onclick="toggleNotes()" title="演讲备注 (N)">备注 N</button>
+      <button class="hud-btn" id="btn-grid" onclick="toggleGrid()" title="全部页面 (G)">总览 G</button>
+      <button class="hud-btn is-on" id="btn-sfx" onclick="toggleSfx()" title="声效开关 (M)">🔊 声效</button>
+      <button class="hud-btn" onclick="toggleFull()" title="全屏演示 (F)">⛶ 全屏</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <!-- ==================== 12 SLIDES ==================== -->
+  <main class="deck" id="deck">
+
+    <!-- 01 · COVER -->
+    <section class="slide is-active" data-chapter="01 · 序幕" data-theme="gold"
+      data-notes="开场 20 秒：大家好！我们是「辩论 Agent」。灵感来自青岛黄联辩论赛制——今天我们想解决一个越来越大的问题：当越来越多普通人走进股市，怎样把冰冷复杂的金融术语，吵成他们真正听得懂、记得住的决策纪律？">
+      <div class="cover-bg-img"></div>
+      <div class="slide-inner">
+        <div class="cover-wrap">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <span class="kicker r" style="--d:0">HackFlows·S1 · Agent 赛道 A 组 × TokenPay · 入围决赛</span>
+            <h1 class="title-hero r" style="--d:1">辩论 Agent</h1>
+            <div class="mono r" style="--d:2;font-size:clamp(.95rem,1.4vw,1.2rem);letter-spacing:.22em;color:var(--gold-hi);font-weight:700;">
+              BIANLUN IC · PRIVATE INVESTMENT COMMITTEE
+            </div>
+            <p class="lead r" style="--d:3;font-size:clamp(1.08rem,1.65vw,1.42rem);color:#f1f5f9;">
+              把金融术语，<span class="gold-txt" style="font-weight:900;">吵成普通人听得懂的决策纪律</span>。<br/>
+              从「持仓五步投委会」升维到「散户认知教练」。
+            </p>
+            <div class="r" style="--d:4;display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+              <button class="cta-gold" onclick="next()">敲槌开场 · 进入演讲 →</button>
+              <a class="cta-ghost" href="https://xiao44119-sketch.github.io/bianlun-agent/" target="_blank" rel="noopener" style="text-decoration:none;">
+                打开在线实机 Demo ↗
+              </a>
+            </div>
+          </div>
+          <div class="cover-crest-stage r" style="--d:2">
+            <div class="crest-ring r1"></div>
+            <div class="crest-ring r2"></div>
+            <img src="./assets/bianlun-logo.png" alt="黄联辩论 × 投委会徽章" class="crest-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · WHY NOW (Macro Trend + Retail Pain) -->
+    <section class="slide" data-chapter="02 · 时代背景" data-theme="crimson"
+      data-notes="节奏 25 秒：注意这里按趋势表达，不做确定性宏观预测！就像韩国当年全民关注权益市场一样，越来越多的普通人开始走进或关注股市，但绝大多数人没有系统学过。看盘软件只给结果，单模型 AI 只给温和答案，信息失真与情绪传染下，小白真正缺的是理解与纪律。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">WHY NOW · 时代趋势与认知鸿沟</span>
+        <h2 class="title-lg r" style="--d:1">
+          越来越多普通人开始关注股市，<br/>
+          但大多数人<em>从未学会怎么听懂它</em>
+        </h2>
+        <p class="lead r" style="--d:2">
+          参考韩国全民参与权益投资的浪潮，当信息门槛被 AI 拉低、市场波动加快，更多新手正走近资本市场（趋势观察，非宏观预测）——
+          他们最怕的不是涨跌本身，而是<strong style="color:#fff;">看不懂术语、听不全反面观点、没有止损纪律</strong>。
+        </p>
+        <div class="grid-3 r" style="--d:3">
+          <div class="card-3d card-red">
+            <div style="font-size:26px;margin-bottom:8px;">📉</div>
+            <div style="font-weight:800;font-size:17px;margin-bottom:8px;color:#fecaca;">传统看盘软件</div>
+            <p style="font-size:13.5px;line-height:1.68;color:#cbd5e1;">
+              满屏专业术语与红绿 K 线，<strong>只告诉你「跌了」</strong>，不告诉你为什么跌、该拿还是该跑、什么时候判断失效。
+            </p>
+          </div>
+          <div class="card-3d card-gold">
+            <div style="font-size:26px;margin-bottom:8px;">🤖</div>
+            <div style="font-weight:800;font-size:17px;margin-bottom:8px;color:var(--gold-hi);">传统单模型 AI 问答</div>
+            <p style="font-size:13.5px;line-height:1.68;color:#cbd5e1;">
+              一次问出零散定义与温和套话，<strong>没有反驳义务、没有风控否决权</strong>，新手越搜越晕，看完还是凭感觉拍脑袋。
+            </p>
+          </div>
+          <div class="card-3d card-cyan">
+            <div style="font-size:26px;margin-bottom:8px;">🚨</div>
+            <div style="font-weight:800;font-size:17px;margin-bottom:8px;color:#bae6fd;">高不确定性的现实缺口</div>
+            <p style="font-size:13.5px;line-height:1.68;color:#cbd5e1;">
+              黑天鹅与剧烈波动频发（如加密/科技急撤、数据泄密事件）——最稀缺的不是更多观点，而是<strong>可核查数据 + 硬风控 + 大白话理解</strong>。
+            </p>
+          </div>
+        </div>
+        <div class="r" style="--d:4;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <span class="pill pill-gold">核心洞察</span>
+          <span style="font-size:14px;color:#e2e8f0;">
+            普通散户真正需要的，不是「预测明天的神仙」，而是一场<strong>把正反逻辑吵透、帮他建立纪律</strong>的认知训练。
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · ORIGIN (Huanglian Debate DNA) -->
+    <section class="slide" data-chapter="03 · 灵感基因" data-theme="gold"
+      data-notes="节奏 20 秒：我们的产品基因来自青岛胶东「黄联（黄海辩论联盟）」的赛场辩论。理性决策需要一场有规则的吵架：正方必须举证，反方必须拆台，风控必须握一票否决，主席落槌还要写清「什么情况下我错了」。">
+      <div class="slide-inner">
+        <div class="grid-2-wide-r">
+          <div class="card-3d reticle r" style="--d:1;text-align:center;padding:28px;">
+            <img src="./assets/bianlun-logo.png" alt="黄联辩论徽章" style="width:min(72%,210px);border-radius:20px;border:1.5px solid rgba(230,184,92,0.65);box-shadow:0 0 42px rgba(230,184,92,0.28);margin-bottom:16px;" />
+            <div class="mono" style="font-size:11px;color:var(--gold);letter-spacing:.14em;margin-bottom:8px;">HUANGLIAN DEBATE HERITAGE</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+              <span class="pill pill-gold">顶部法槌 · 主席裁决</span>
+              <span class="pill pill-red">对称天平 · 多空博弈</span>
+              <span class="pill pill-green">锐利双翼 · 质询锋芒</span>
+              <span class="pill">金浪底座 · 青岛黄海</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <span class="kicker r" style="--d:0">DESIGN DNA · 青岛黄联辩论 × 机构投委会</span>
+            <h2 class="title-lg r" style="--d:1">
+              理性持仓决策，<br/>本质上是一场<em>有规则的吵架</em>
+            </h2>
+            <p class="lead r" style="--d:2">
+              机构花百万养投委会，就是为了防止单一基金经理头脑发热。我们把<strong>青岛黄联辩论赛制</strong>浓缩进浏览器，让每个普通人都有一套可执行、可留痕的对抗流程。
+            </p>
+            <div class="grid-2 r" style="--d:3;gap:12px;">
+              <div class="card-3d card-red" style="padding:14px 16px;">
+                <div class="mono" style="font-size:10px;color:var(--bull-hi);">01 · 立论举证</div>
+                <div style="font-weight:800;font-size:15px;margin-top:3px;">多头 ∥ 空头并行质证</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px;">强制引用量化指标与仓位数字</div>
+              </div>
+              <div class="card-3d card-gold" style="padding:14px 16px;">
+                <div class="mono" style="font-size:10px;color:var(--gold-hi);">02 · 自由质询</div>
+                <div style="font-weight:800;font-size:15px;margin-top:3px;">一轮直撞唯一死结</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px;">拒绝和稀泥，点明谁有盲区</div>
+              </div>
+              <div class="card-3d card-cyan" style="padding:14px 16px;">
+                <div class="mono" style="font-size:10px;color:#7dd3fc;">03 · 纪律否决</div>
+                <div style="font-weight:800;font-size:15px;margin-top:3px;">首席风控一票否决</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px;">超配 / 击穿止损强刹</div>
+              </div>
+              <div class="card-3d card-green" style="padding:14px 16px;">
+                <div class="mono" style="font-size:10px;color:var(--bear-hi);">04 · 主席落槌</div>
+                <div style="font-weight:800;font-size:15px;margin-top:3px;">写清「什么情况作废」</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px;">结构化情景卡 + 复盘导出</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · STRATEGIC ELEVATION (Decision Tool -> Cognitive Coach + Interactive Toggle) -->
+    <section class="slide" data-chapter="04 · 叙事升维" data-theme="emerald"
+      data-notes="节奏 25 秒（现场点一下切换按钮！）：辩论最大的隐形价值是「教育普惠」——把黑话翻译成有立场的大白话！以前 AI 搜术语是死板字典，现在我们把它从「持仓决策工具」抬升为「散户认知教练」。只讲帮你听懂、建纪律，绝不承诺收益。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">POSITIONING · 从决策工具到「散户认知教练」</span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;" class="r" style="--d:1">
+          <h2 class="title-lg">
+            为什么「辩论」是最适合小白的<em>金融翻译器</em>？
+          </h2>
+          <div class="mode-switch" role="tablist">
+            <button class="mode-tab is-active" id="tab-debate" onclick="setCompareMode('debate')">✨ 辩论 Agent 翻译</button>
+            <button class="mode-tab" id="tab-trad" onclick="setCompareMode('trad')">😴 传统研报/词典</button>
+          </div>
+        </div>
+        <div id="compare-panel" class="grid-3 r" style="--d:2"></div>
+        <div class="card-3d card-gold r" style="--d:3;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div style="font-size:15px;font-weight:700;color:#f8fafc;">
+            🎯 定位边界：帮你<span class="gold-txt">听懂逻辑、建立纪律</span>——绝不贩卖暴富焦虑，绝不承诺「学完稳赚」。
+          </div>
+          <span class="pill pill-green">认知平权 · 通俗幽默 · 可复盘</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · LIVE MINI-DEBATE: 2B RULE -->
+    <section class="slide" data-chapter="05 · 吵着学演示" data-theme="emerald"
+      data-notes="节奏 40 秒（现场最高潮互动！）：我们直接用「2B 法则」演示什么叫「吵着学」！点击「敲槌演示 2B 法则」——先看左边蜡烛图画出的假突破，再看多头、空头逐句交锋，最后主席一句话落槌：「2B 法则是等假动作露馅后再动手，不是看到突破就追。」顺手还能做一道小测！">
+      <div class="slide-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;" class="r" style="--d:0">
+          <div>
+            <span class="kicker">LIVE MINI-DEBATE · 辩论通识现场示例</span>
+            <h2 class="title-lg" style="margin-top:8px;">吵着学：什么是 <em>「2B 法则」</em>？</h2>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="cta-gold" id="btn-play-2b" onclick="play2BDebate()">🔨 敲槌演示 2B 法则</button>
+            <button class="cta-ghost" onclick="reset2BDebate()">重置</button>
+          </div>
+        </div>
+
+        <div class="grid-2 r" style="--d:1;align-items:stretch;">
+          <!-- Left: Animated Japanese Candlestick SVG showing 2B false breakout -->
+          <div class="card-3d" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono" style="font-size:11px;color:var(--gold-hi);font-weight:700;">蜡烛图示意 · 假突破「露馅」反转</span>
+              <span class="pill pill-red">教学示意 · 非实盘</span>
+            </div>
+            <svg viewBox="0 0 460 220" style="width:100%;height:auto;" role="img" aria-label="2B法则假突破示意图">
+              <!-- Grid -->
+              <line x1="20" y1="68" x2="440" y2="68" stroke="rgba(230,184,92,0.55)" stroke-width="1.4" stroke-dasharray="6 5" />
+              <text x="26" y="60" fill="#fce2a6" font-size="11" font-family="monospace">前高阻力线</text>
+              <line x1="20" y1="130" x2="440" y2="130" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+              <line x1="20" y1="186" x2="440" y2="186" stroke="rgba(148,163,184,0.12)" stroke-width="1" />
+              <!-- Candles (green down / red up China style) -->
+              <g>
+                <line x1="56" y1="142" x2="56" y2="178" stroke="#ef4444" stroke-width="2"/><rect x="49" y="148" width="14" height="22" rx="2" fill="#ef4444"/>
+                <line x1="92" y1="112" x2="92" y2="158" stroke="#ef4444" stroke-width="2"/><rect x="85" y="120" width="14" height="28" rx="2" fill="#ef4444"/>
+                <line x1="128" y1="84" x2="128" y2="128" stroke="#ef4444" stroke-width="2"/><rect x="121" y="92" width="14" height="28" rx="2" fill="#ef4444"/>
+                <!-- First peak (前高) -->
+                <line x1="164" y1="68" x2="164" y2="108" stroke="#ef4444" stroke-width="2"/><rect x="157" y="76" width="14" height="22" rx="2" fill="#ef4444"/>
+                <circle cx="164" cy="68" r="5" fill="#e6b85c"/>
+                <text x="148" y="47" fill="#fde68a" font-size="11" font-weight="700">① 前高</text>
+                <!-- Pullback -->
+                <line x1="200" y1="88" x2="200" y2="132" stroke="#10b981" stroke-width="2"/><rect x="193" y="94" width="14" height="28" rx="2" fill="#10b981"/>
+                <line x1="236" y1="98" x2="236" y2="136" stroke="#10b981" stroke-width="2"/><rect x="229" y="106" width="14" height="22" rx="2" fill="#10b981"/>
+                <line x1="272" y1="76" x2="272" y2="120" stroke="#ef4444" stroke-width="2"/><rect x="265" y="84" width="14" height="26" rx="2" fill="#ef4444"/>
+                <!-- False breakout (2B Spike & Fail!) -->
+                <line x1="308" y1="34" x2="308" y2="96" stroke="#ef4444" stroke-width="2"/><rect x="301" y="54" width="14" height="32" rx="2" fill="#ef4444"/>
+                <circle cx="308" cy="40" r="8" fill="none" stroke="#ef4444" stroke-width="2" class="two-b-pulse"/>
+                <text x="275" y="24" fill="#fca5a5" font-size="11.5" font-weight="800">② 冲高假突破!</text>
+                <!-- Close back below resistance -->
+                <line x1="344" y1="58" x2="344" y2="126" stroke="#10b981" stroke-width="2.2"/><rect x="337" y="70" width="14" height="46" rx="2" fill="#10b981"/>
+                <circle cx="344" cy="70" r="5" fill="#38bdf8"/>
+                <text x="353" y="58" fill="#7dd3fc" font-size="11" font-weight="800">③ 跌回前高下</text>
+                <line x1="380" y1="106" x2="380" y2="156" stroke="#10b981" stroke-width="2"/><rect x="373" y="114" width="14" height="34" rx="2" fill="#10b981"/>
+                <line x1="416" y1="138" x2="416" y2="188" stroke="#10b981" stroke-width="2"/><rect x="409" y="146" width="14" height="32" rx="2" fill="#10b981"/>
+              </g>
+              <path d="M56 155 Q130 92 164 68 Q220 124 272 88 Q308 32 344 74 Q382 128 416 168"
+                fill="none" stroke="rgba(252,226,166,0.75)" stroke-width="2" class="candle-draw" />
+            </svg>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;" class="mono">
+                <span style="color:var(--bull-hi);">多头：假动作反做</span>
+                <span id="tug-2b-label" style="color:var(--gold-hi);">点击上方「敲槌演示」开吵</span>
+                <span style="color:var(--bear-hi);">空头：谨防半山腰</span>
+              </div>
+              <div class="tug-bar"><div class="tug-dot" id="tug-2b-dot" style="left:50%"></div></div>
+            </div>
+            <!-- Mini 1-click Quiz -->
+            <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:10px;">
+              <div style="font-size:11.5px;color:#e2e8f0;font-weight:700;margin-bottom:6px;">
+                🎓 顺手小测：2B 法则最该盯住哪个动作？
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button class="quiz-btn" id="q-wrong" onclick="answerQuiz(false)">A. 刚冲破前高立刻追进去</button>
+                <button class="quiz-btn" id="q-right" onclick="answerQuiz(true)">B. 等假突破跌回前高下方露馅</button>
+              </div>
+              <div id="quiz-feedback" style="font-size:11.5px;margin-top:5px;min-height:16px;color:var(--muted);"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live 3-step debate cards -->
+          <div style="display:flex;flex-direction:column;gap:12px;justify-content:center;">
+            <div class="card-3d card-red debate-line is-shown" id="d2b-1" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                <span class="pill pill-red">🔥 正方 · 多头进攻手</span>
+                <span class="mono" style="font-size:10px;color:var(--muted);">ROUND 1</span>
+              </div>
+              <p style="font-size:13.5px;line-height:1.65;color:#f1f5f9;">
+                「主力刚创了新高又瞬间掉回来，追高的兄弟全被挂在树上！这不就是<strong>假突破露馅</strong>？按 2B 法则反着做，止损就贴前高，赔率超划算！(•̀ᴗ•́)و」
+              </p>
+            </div>
+            <div class="card-3d card-green debate-line" id="d2b-2" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                <span class="pill pill-green">🧊 反方 · 空头拆台手</span>
+                <span class="mono" style="font-size:10px;color:var(--muted);">ROUND 2</span>
+              </div>
+              <p style="font-size:13.5px;line-height:1.65;color:#f1f5f9;">
+                「别看到掉头就上头！<strong>不是所有假突破都能反做</strong>——万一是缩量洗盘呢？不看位置、不看量能、不设硬止损，抄在半山腰照样挨打！(¬_¬)」
+              </p>
+            </div>
+            <div class="card-3d card-gold debate-line" id="d2b-3" style="padding:16px 18px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                <span class="pill pill-gold">⚖️ 主席落槌 · 一句话记住 2B 法则</span>
+                <span class="mono" style="font-size:10px;color:var(--gold);">VERDICT</span>
+              </div>
+              <p style="font-size:14.5px;line-height:1.68;font-weight:800;color:#fff8dc;">
+                「2B 法则是<strong>等假动作露馅、价格跌回前高下方后再动手</strong>，而不是一看到突破就追——同时必须配合放量确认和止损红线。」
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · REAL PRODUCT SHOWCASE -->
+    <section class="slide" data-chapter="06 · 产品实机" data-theme="gold"
+      data-notes="节奏 25 秒：这是已经在线跑起来的真机界面（xiao44119-sketch.github.io/bianlun-agent）。支持一句话 FREE ASK——纳指、标普、英伟达、黄金、比特币、狗狗币打字即开辩，自动区分空仓调研和持仓诊断，也可以上传持仓截图。点右侧按钮可切换看「辩论对抗剧场」实图！">
+      <div class="slide-inner">
+        <div class="grid-2-wide-l">
+          <div class="r" style="--d:1">
+            <div class="device-frame">
+              <div class="device-bar">
+                <span class="device-dot" style="background:#ef4444"></span>
+                <span class="device-dot" style="background:#f59e0b"></span>
+                <span class="device-dot" style="background:#10b981"></span>
+                <span class="device-url" id="shot-url">xiao44119-sketch.github.io/bianlun-agent/</span>
+              </div>
+              <img id="shot-img" src="./assets/01_hero.jpg" alt="辩论 Agent 实机界面" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="mode-tab is-active" id="sw-hero" onclick="switchShot('hero')" style="border:1px solid rgba(230,184,92,0.3);">① 首屏与自由提问</button>
+              <button class="mode-tab" id="sw-arena" onclick="switchShot('arena')" style="border:1px solid rgba(230,184,92,0.3);">② 多空 3D 对抗剧场</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <span class="kicker r" style="--d:0">LIVE PRODUCT · V2.0 已上线</span>
+            <h2 class="title-lg r" style="--d:1">五步异构投委会<br/><em>实机作战室</em></h2>
+            <p class="lead r" style="--d:2;font-size:14.5px;">
+              压缩重复上下文，把传统 12 步冗长流水线精炼为 <strong>5 步高密度裁决</strong>；保留 12 步全员模式可一键切换，角色带鲜明人设、emoji 与颜文字，让新手愿意一直看下去。
+            </p>
+            <div class="r" style="--d:3;display:flex;flex-direction:column;gap:8px;">
+              <div class="card-3d" style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
+                <span class="pill pill-gold mono">FREE ASK</span>
+                <span style="font-size:13px;">打字即辩：纳指/标普、NVDA、黄金、BTC/ETH/DOGE、A/港股快照</span>
+              </div>
+              <div class="card-3d" style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
+                <span class="pill pill-cyan mono">DUAL MODE</span>
+                <span style="font-size:13px;">自动切换「空仓调研」与「持仓诊断」（叠加成本线 & 硬止损）</span>
+              </div>
+              <div class="card-3d" style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
+                <span class="pill pill-green mono">EXPORT</span>
+                <span style="font-size:13px;">一键导出 1200×675 决策卡 PNG / Markdown / JSON 交接包</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · HARD GUARDRAILS & ANTI-HALLUCINATION -->
+    <section class="slide" data-chapter="07 · 硬核风控" data-theme="crimson"
+      data-notes="节奏 25 秒（现场点一下红色按钮！）：LLM 最怕胡说八道乱喊买入。我们把所有指标放进 0-Token 纯代码层算好，再焊死 6 道不可绕过的硬代码风控护栏！超配或击穿止损时——（点击触发红章强刹！）直接砸下 RISK VETO 红章强制降档！">
+      <div class="slide-inner">
+        <div class="grid-2-wide-r">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <span class="kicker r" style="--d:0">SAFETY LAYER · 模型可吵，红线不可破</span>
+            <h2 class="title-lg r" style="--d:1">0-Token 量化层<br/>+ <em>6 道硬代码护栏</em></h2>
+            <div class="r" style="--d:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="card-3d card-red" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:#fecaca;">01 · risk-veto</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">首席风控一票否决</div></div>
+              <div class="card-3d card-red" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:#fecaca;">02 · position-cap</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">凯利仓位超配刹车</div></div>
+              <div class="card-3d card-red" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:#fecaca;">03 · stop-loss-breach</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">击穿止损禁补仓</div></div>
+              <div class="card-3d card-gold" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:var(--gold-hi);">04 · high-vol-cap</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">高波动置信度封顶</div></div>
+              <div class="card-3d card-gold" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:var(--gold-hi);">05 · low-conf-downgrade</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">低置信极端评级降档</div></div>
+              <div class="card-3d card-cyan" style="padding:11px 13px;"><div class="mono" style="font-size:10.5px;color:#bae6fd;">06 · system-note</div><div style="font-size:12.5px;font-weight:700;margin-top:2px;">大回撤系统级警示</div></div>
+            </div>
+            <div class="r" style="--d:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="cta-gold" onclick="slamVeto()" style="background:linear-gradient(115deg,#f87171,#dc2626);color:#fff;border-color:#fecaca;box-shadow:0 10px 28px rgba(239,68,68,0.4);">
+                🛡️ 现场触发 RISK VETO 红章
+              </button>
+              <span style="font-size:12px;color:var(--muted);">空仓调研自动跳过持仓超配护栏，零误报</span>
+            </div>
+          </div>
+          <div class="r" style="--d:2;position:relative;" id="veto-stage">
+            <div class="veto-stamp-live" id="veto-stamp">RISK VETO · 风控强刹</div>
+            <div class="device-frame">
+              <div class="device-bar">
+                <span class="device-dot" style="background:#ef4444"></span>
+                <span class="device-dot" style="background:#f59e0b"></span>
+                <span class="device-dot" style="background:#10b981"></span>
+                <span class="device-url">盘前情景行动卡 · 含个人成本线 &amp; 硬止损红线</span>
+              </div>
+              <img src="./assets/06_debate_arena.jpg" alt="风险否决与 K 线风控线" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · VERIFIED EVIDENCE & TOKENPAY LOOP -->
+    <section class="slide" data-chapter="08 · 实测实据" data-theme="gold"
+      data-notes="节奏 20 秒：不是 PPT 项目，全部是真跑出来的数据！截至 12 月 19 日，TokenDance 后台真实记录了 107+ 次归因调用、119.5K Tokens，随后我们又在线上 HTTPS 地址通过 S256 PKCE OAuth 实跑通完整 5 步辩论。32 项自动化单元测试全部通过，且深度思考模型空流兜底与断点续跑都已落地。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">LIVE PROOF · 真实归因 · 非 Mock 演示</span>
+        <h2 class="title-lg r" style="--d:1">TokenPay <em>真金白银</em> 商业闭环已跑通</h2>
+        <div class="grid-4 r" style="--d:2">
+          <div class="card-3d card-gold">
+            <div class="kpi-num" data-count="107" data-suffix="+">107+</div>
+            <div class="kpi-label">真实归因调用次数</div>
+            <div class="kpi-sub">TokenDance 后台 12/19 统计（已上线持续增长）</div>
+          </div>
+          <div class="card-3d card-cyan">
+            <div class="kpi-num" data-count="119.5" data-decimals="1" data-suffix="K">119.5K</div>
+            <div class="kpi-label">真实消耗 Tokens</div>
+            <div class="kpi-sub">DeepSeek Flash Latest 实测记录</div>
+          </div>
+          <div class="card-3d card-green">
+            <div class="kpi-num" data-count="32" data-suffix="/32">32/32</div>
+            <div class="kpi-label">自动化单元测试全绿</div>
+            <div class="kpi-sub">量化 / 护栏 / SSE / 流式容错 / 导出</div>
+          </div>
+          <div class="card-3d card-red">
+            <div class="kpi-num" data-count="3" data-suffix=" 项">3 项</div>
+            <div class="kpi-label">TokenPay 必做全落地</div>
+            <div class="kpi-sub">PKCE OAuth + APP URL + 充值续跑</div>
+          </div>
+        </div>
+        <div class="grid-2-wide-r r" style="--d:3;align-items:center;">
+          <div class="device-frame">
+            <div class="device-bar">
+              <span class="device-dot" style="background:#ef4444"></span>
+              <span class="device-dot" style="background:#f59e0b"></span>
+              <span class="device-dot" style="background:#10b981"></span>
+              <span class="device-url">TokenPayModal · 内存托管密钥 · 零 localStorage</span>
+            </div>
+            <img src="./assets/10_tokenpay_modal.jpg" alt="TokenPay 钱包弹窗" style="max-height:30vh;" />
+          </div>
+          <div class="card-3d" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="font-weight:800;font-size:16px;color:var(--gold-hi);">官方双模接入 · 工程级容错</div>
+            <div style="font-size:13px;line-height:1.72;color:#cbd5e1;">
+              • <strong>双模授权</strong>：托管环境 <span class="mono">sdk.js</span> 自动免密 + 独立站 <strong>S256 PKCE OAuth</strong>（密钥仅驻留运行内存）<br/>
+              • <strong>精确归因</strong>：显式携带唯一 <span class="mono">X-App-URL</span>（<span class="mono">01MA657...FC4X1</span>）<br/>
+              • <strong>无损续跑</strong>：识别 <span class="mono">TokenDance-Recovery-Action</span> 三分支，失败仅补跑断点节点<br/>
+              • <strong>思考模型防空</strong>：自动抬升 <span class="mono">max_tokens</span>、JSON/SSE 双兼容与空流非流式回退
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · DEBATE LITERACY 3-TIER ROADMAP -->
+    <section class="slide" data-chapter="09 · 辩论通识" data-theme="emerald"
+      data-notes="节奏 25 秒：往后怎么让小白真的「越吵越懂」？我们设计了「辩论通识」三档演进闭环——第一档立等可取「小白三句话」；第二档做成可互动的通识微课程（2B 法则、日本蜡烛图、量化投研、仓位管理、止损止盈）；第三档沉淀成每个人的「个人投研词库」，下一次持仓辩论自动引用。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">EDUCATION LOOP · 「辩论通识」三档演进闭环</span>
+        <h2 class="title-lg r" style="--d:1">用<em>吵架</em>学金融：从看热闹到建立自己的纪律体系</h2>
+        <div class="grid-3 r" style="--d:2;align-items:end;">
+          <!-- Tier 1 -->
+          <div class="card-3d card-green" style="min-height:270px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-green">第一档 · 马上可落地</span>
+              <span class="mono" style="font-size:11px;color:var(--bear-hi);">TIER 01</span>
+            </div>
+            <div style="font-size:21px;font-weight:900;">「小白三句话」</div>
+            <p style="font-size:13.2px;line-height:1.68;color:#cbd5e1;">
+              每场辩论结论自动附带三句大白话翻译，并在 prompt 里硬约束禁止堆术语：
+            </p>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;margin-top:auto;">
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(16,185,129,0.12);">① <strong>术语白话</strong>：这个指标到底在说什么</div>
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(230,184,92,0.12);">② <strong>风险白话</strong>：最坏情况钱包会掉多少</div>
+              <div style="padding:7px 10px;border-radius:7px;background:rgba(239,68,68,0.12);">③ <strong>失效白话</strong>：出现啥信号必须认错离场</div>
+            </div>
+          </div>
+          <!-- Tier 2 -->
+          <div class="card-3d card-gold" style="min-height:315px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-gold">第二档 · 辩论通识课</span>
+              <span class="mono" style="font-size:11px;color:var(--gold-hi);">TIER 02</span>
+            </div>
+            <div style="font-size:21px;font-weight:900;">微辩论 + 知识卡 + 小测</div>
+            <p style="font-size:13.2px;line-height:1.68;color:#cbd5e1;">
+              把晦涩概念做成幽默直白的三分钟对线课，每课都落回「对你持仓意味着什么」：
+            </p>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12.3px;margin-top:auto;">
+              <div style="padding:6px 10px;border-radius:7px;background:rgba(255,255,255,0.06);">📘 《2B 法则：假突破为什么能反着做》</div>
+              <div style="padding:6px 10px;border-radius:7px;background:rgba(255,255,255,0.06);">🕯️ 《日本蜡烛图：一根 K 线在吵什么》</div>
+              <div style="padding:6px 10px;border-radius:7px;background:rgba(255,255,255,0.06);">⚙️ 《量化投研：机器是怎么定规矩的》</div>
+              <div style="padding:6px 10px;border-radius:7px;background:rgba(255,255,255,0.06);">⚖️ 《仓位管理：为什么绝不要一把梭》</div>
+              <div style="padding:6px 10px;border-radius:7px;background:rgba(255,255,255,0.06);">🛑 《止损止盈：纪律比预测重要》</div>
+            </div>
+          </div>
+          <!-- Tier 3 -->
+          <div class="card-3d card-cyan" style="min-height:360px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-cyan">第三档 · 个人词库闭环</span>
+              <span class="mono" style="font-size:11px;color:#7dd3fc;">TIER 03</span>
+            </div>
+            <div style="font-size:21px;font-weight:900;">「我不懂什么是 XX」</div>
+            <p style="font-size:13.2px;line-height:1.68;color:#cbd5e1;">
+              输入任意陌生术语 → <strong>多头 / 空头 / 风控三视角当场翻译</strong>，沉淀为专属投研词条卡，陪伴长期复盘：
+            </p>
+            <div class="card-3d" style="padding:12px;background:rgba(4,9,20,0.86);margin-top:auto;font-size:12px;line-height:1.65;color:#e2e8f0;">
+              <div class="mono" style="font-size:10px;color:#7dd3fc;margin-bottom:4px;">PERSONAL LEXICON MEMORY</div>
+              「用户查过：2B 法则 / 波动率倒数仓位 / PE 分位」<br/>
+              → 下次持仓辩论时，投委会直接<strong>引用他自己的学习记录</strong>做个性化提示，形成真正的「认知飞轮」。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · ECOSYSTEM: ASTUDIO FINANCE -> BIANLUN CORE -> PERSONAL AGENT / MCP -->
+    <section class="slide" data-chapter="10 · 生态升维" data-theme="cyan"
+      data-notes="节奏 30 秒（战略格局升维！）：往更大的生态看——上游，前期可以高度契合 AStudio 金融板块（类似 Perplexity Finance 形态的实时行情、财报、情绪与组合数据），让我们的内置快照升级成实时可核查数据燃料；下游，把辩论 Agent 打包进用户的 Personal Agent，或封装成标准 MCP Server 接入外部任意 Agent！同时我们诚实区分哪些已落地 V2.0、哪些是规划中路线图。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">ECOSYSTEM &amp; MOAT · 上接实时数据 · 下接个人 Agent</span>
+        <h2 class="title-lg r" style="--d:1">不是孤立网页，而是金融智能体的<em>「决策纪律中间件」</em></h2>
+        <div class="r eco-grid" style="--d:2;display:grid;grid-template-columns:1fr auto 1.08fr auto 1fr;gap:12px;align-items:stretch;">
+          <!-- Upstream: AStudio Finance / Perplexity Finance style -->
+          <div class="card-3d card-cyan" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-cyan">上游 · 规划对接</span>
+              <span class="mono" style="font-size:10px;color:#7dd3fc;">DATA FUEL</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;">AStudio 金融板块</div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(56,189,248,0.35);">
+              <img src="./assets/pplx-finance-ref.jpg" alt="Perplexity Finance 形态参考" style="width:100%;height:118px;object-fit:cover;object-position:top;display:block;opacity:0.92;" />
+            </div>
+            <p style="font-size:12px;line-height:1.6;color:#cbd5e1;">
+              类似 <strong>Perplexity Finance</strong> 形态的结构化金融数据层——实时行情、VIX 情绪、财报与新闻摘要，作为后续替代内置快照的<strong>实时证据源</strong>。
+            </p>
+          </div>
+          <div class="eco-arrow">➜</div>
+          <!-- Core: bianlun-agent -->
+          <div class="card-3d card-gold reticle" style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-gold">中枢 · 已落地 V2.0</span>
+              <span class="mono" style="font-size:10px;color:var(--gold-hi);">CORE ENGINE</span>
+            </div>
+            <div style="font-size:20px;font-weight:900;" class="gold-txt">辩论 Agent 决策核</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:#f1f5f9;">
+              <div style="padding:8px 10px;border-radius:8px;background:rgba(230,184,92,0.12);border-left:3px solid var(--gold);">🧮 0-Token 纯代码量化与情景统计</div>
+              <div style="padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.12);border-left:3px solid var(--bull);">⚔️ 5 步异构多空对撞 + 辩论通识翻译</div>
+              <div style="padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.12);border-left:3px solid var(--bear);">🛡️ 6 道硬代码护栏 + 结论留痕导出</div>
+              <div style="padding:8px 10px;border-radius:8px;background:rgba(56,189,248,0.1);border-left:3px solid var(--cyan);">🧩 已沉淀 2 个 AStudio Skill</div>
+            </div>
+          </div>
+          <div class="eco-arrow">➜</div>
+          <!-- Downstream: Personal Agent & MCP -->
+          <div class="card-3d card-green" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-green">下游 · 规划封装</span>
+              <span class="mono" style="font-size:10px;color:var(--bear-hi);">DISTRIBUTION</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;">Personal Agent / MCP</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;color:#cbd5e1;margin-top:4px;">
+              <div class="mono" style="padding:8px 10px;border-radius:8px;background:rgba(4,9,18,0.85);border:1px solid rgba(16,185,129,0.3);color:#a7f3d0;">
+                run_ic_debate(symbol, holding)<br/>
+                explain_term_by_debate(term)<br/>
+                get_latest_verdict(id)
+              </div>
+              <p style="line-height:1.6;">
+                • 打包进用户的 <strong>Personal Agent</strong>（跨期记住持仓与认知词库）<br/>
+                • 封装标准 <strong>MCP 工具</strong>，被任意外部 Agent（小豆 / AStudio / Claude）反向调用<br/>
+                • 独立 <strong>OCR 插件</strong>（逐格置信度 + 人工确认）
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="r" style="--d:3;font-size:12px;color:var(--muted);">
+          诚实边界：当前已落地为 AStudio 原生 Web 应用 + 2 个可复用 Skill（导出 MD/JSON 交接）；AStudio 实时金融数据对接、MCP Server 与独立 OCR 插件属于下一阶段规划。
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · BUSINESS MODEL & COMPLIANCE BOUNDARIES -->
+    <section class="slide" data-chapter="11 · 商业与边界" data-theme="gold"
+      data-notes="节奏 20 秒：商业化和合规同样克制清晰。三层收入：C 端按次 Token 调用（TokenPay 已跑通）、辩论通识与个人词库订阅、以及 B 端投教机构/MCP 白标赋能。同时严守四条红线——不下单、不承诺收益、不做持牌投顾、数据口径全程透明标注。">
+      <div class="slide-inner">
+        <span class="kicker r" style="--d:0">BUSINESS &amp; GOVERNANCE · 可持续商业化与合规底线</span>
+        <h2 class="title-lg r" style="--d:1">克制的商业模型，<em>坚硬的合规边界</em></h2>
+        <div class="grid-2 r" style="--d:2">
+          <div class="card-3d card-gold" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:18px;font-weight:900;color:var(--gold-hi);">💰 三层商业变现路径</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.65;">
+              <div style="padding:10px 12px;border-radius:9px;background:rgba(230,184,92,0.09);">
+                <strong>① TokenPay 按次微支付（已跑通）</strong><br/>
+                <span style="color:#cbd5e1;font-size:12.5px;">单次 5 步高密度投委会高频刚需复盘，靠真实决策留存驱动调用，而非灌水刷量。</span>
+              </div>
+              <div style="padding:10px 12px;border-radius:9px;background:rgba(16,185,129,0.09);">
+                <strong>② 辩论通识 &amp; 个人词库订阅</strong><br/>
+                <span style="color:#cbd5e1;font-size:12.5px;">主题微课程包（K线/2B/量化/期权入门）+ 长期持仓复盘记忆与学习档案。</span>
+              </div>
+              <div style="padding:10px 12px;border-radius:9px;background:rgba(56,189,248,0.09);">
+                <strong>③ 生态 MCP / 投教白标赋能</strong><br/>
+                <span style="color:#cbd5e1;font-size:12.5px;">作为风控与通识辩论组件输出给券商投教号、内容创作者与 Personal Agent 平台。</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-3d card-red" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:18px;font-weight:900;color:#fecaca;">🛡️ 四条不可逾越的合规红线</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.68;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span class="pill pill-red mono">01</span>
+                <div><strong>不接实盘下单</strong><br/><span style="color:#cbd5e1;font-size:12.5px;">绝不触碰交易接口与资金权限，只输出可审计的决策纪律与情景参考。</span></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span class="pill pill-red mono">02</span>
+                <div><strong>不承诺任何收益</strong><br/><span style="color:#cbd5e1;font-size:12.5px;">所有教育文案只讲「帮你听懂、建立纪律」，严禁「学完稳赚 / 必涨」。</span></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span class="pill pill-red mono">03</span>
+                <div><strong>非持牌投顾声明</strong><br/><span style="color:#cbd5e1;font-size:12.5px;">结果卡与导出包全程附带免责声明与「失效条件」，把决定权留给人。</span></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span class="pill pill-red mono">04</span>
+                <div><strong>数据口径全程留痕</strong><br/><span style="color:#cbd5e1;font-size:12.5px;">明确标注历史快照 / 规则兜底 / 护栏拦截，API Key 仅驻留内存不落盘。</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · FINALE -->
+    <section class="slide" data-chapter="12 · 终章" data-theme="gold"
+      data-notes="收尾 15 秒：谢谢各位评委！我们想做的不止是一个会吵架的 AI 工具，而是让每个普通人在冲进市场前，都能先拥有一座 24 小时私人投委会。现在可以直接打开右上角链接，输入任意股票一起敲槌开庭！">
+      <div class="slide-inner" style="align-items:center;text-align:center;">
+        <div class="r" style="--d:0;position:relative;display:inline-flex;align-items:center;justify-content:center;">
+          <div style="position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(230,184,92,0.38),transparent 70%);filter:blur(10px);"></div>
+          <img src="./assets/bianlun-logo.png" alt="辩论 Agent 徽章" style="position:relative;width:118px;height:118px;border-radius:22px;border:2px solid rgba(230,184,92,0.75);box-shadow:0 20px 60px rgba(0,0,0,0.8);" />
+        </div>
+        <span class="kicker r" style="--d:1">THANK YOU · HACKFLOWS·S1 FINALIST</span>
+        <h2 class="title-lg r" style="--d:2;max-width:920px;">
+          让每个普通人在入市前，<br/>先拥有一座 <em>24 小时私人投委会</em>
+        </h2>
+        <p class="lead r" style="--d:3;text-align:center;max-width:680px;">
+          可核查的数据 · 有规则的吵架 · 写清失效条件的纪律 · 越吵越懂的金融通识。
+        </p>
+        <div class="grid-3 r" style="--d:4;width:100%;max-width:1040px;margin-top:4px;">
+          <div class="card-3d" style="padding:14px 16px;text-align:left;cursor:pointer;" onclick="copyText('https://xiao44119-sketch.github.io/bianlun-agent/')">
+            <div class="mono" style="font-size:10px;color:var(--gold);">LIVE DEMO · 点击复制</div>
+            <div style="font-size:12.5px;font-weight:700;margin-top:5px;word-break:break-all;color:#f8fafc;">xiao44119-sketch.github.io/bianlun-agent/</div>
+          </div>
+          <div class="card-3d" style="padding:14px 16px;text-align:left;cursor:pointer;" onclick="copyText('https://github.com/xiao44119-sketch/bianlun-agent')">
+            <div class="mono" style="font-size:10px;color:var(--cyan);">GITHUB REPO · 点击复制</div>
+            <div style="font-size:12.5px;font-weight:700;margin-top:5px;word-break:break-all;color:#f8fafc;">github.com/xiao44119-sketch/bianlun-agent</div>
+          </div>
+          <div class="card-3d" style="padding:14px 16px;text-align:left;cursor:pointer;" onclick="copyText('https://tokendance.space/apps/01MA657SZZ0HA2ZH0X05TFC4X1')">
+            <div class="mono" style="font-size:10px;color:var(--bear-hi);">TOKENPAY APP URL · 点击复制</div>
+            <div style="font-size:12.5px;font-weight:700;margin-top:5px;word-break:break-all;color:#f8fafc;">tokendance.space/apps/01MA657...FC4X1</div>
+          </div>
+        </div>
+        <div class="r" style="--d:5;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <a class="cta-gold" href="https://xiao44119-sketch.github.io/bianlun-agent/" target="_blank" rel="noopener" style="text-decoration:none;">
+            🔨 现场打开 Demo 敲槌开庭 ↗
+          </a>
+          <button class="cta-ghost" onclick="goTo(0)">↺ 返回封面</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Progress HUD -->
+  <footer class="hud-bottom">
+    <div class="chapter-tag" id="chapter-tag">01 · 序幕</div>
+    <div class="dots" id="dots"></div>
+    <div class="nav-arrows">
+      <button class="hud-btn" onclick="prev()" title="上一页 (←)">←</button>
+      <button class="hud-btn" onclick="next()" title="下一页 (→ / Space)">→</button>
+    </div>
+  </footer>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notes-drawer" aria-label="演讲备注">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="mono" style="font-size:11px;color:var(--gold-hi);font-weight:700;">🎤 演讲逐字提纲 · SPEAKER NOTES</span>
+      <button class="hud-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="toggleNotes()">关闭</button>
+    </div>
+    <p id="notes-text" style="font-size:13px;line-height:1.72;color:#e2e8f0;"></p>
+  </aside>
+
+  <!-- Overview Grid (G) -->
+  <div class="overlay-grid" id="overview-grid">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:20px;font-weight:900;">全部 12 页路演总览</h3>
+      <button class="hud-btn" onclick="toggleGrid()">关闭 (Esc / G)</button>
+    </div>
+    <div class="ov-cards" id="ov-cards"></div>
+  </div>
+
+  <script>
+    /* ========= Responsive Eco Grid Fix ========= */
+    const styleFix = document.createElement('style');
+    styleFix.textContent = `@media (max-width:980px){.eco-grid{grid-template-columns:1fr!important}.eco-arrow{transform:rotate(90deg);padding:4px 0}}`;
+    document.head.appendChild(styleFix);
+
+    /* ========= Sound FX Engine (Web Audio API) ========= */
+    let sfxEnabled = true;
+    let audioCtx = null;
+    function getCtx() {
+      if (!sfxEnabled) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = 'sine', gainVal = 0.05) {
+      const ctx = getCtx(); if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur + 0.02);
+    }
+    function playSlideWhoosh() { playTone(220, 0.14, 'triangle', 0.025); }
+    function playGavel() {
+      const ctx = getCtx(); if (!ctx) return;
+      playTone(135, 0.18, 'triangle', 0.14);
+      setTimeout(() => playTone(95, 0.22, 'sine', 0.11), 40);
+    }
+    function playSlam() {
+      const ctx = getCtx(); if (!ctx) return;
+      playTone(72, 0.36, 'sawtooth', 0.09);
+      playTone(180, 0.14, 'square', 0.045);
+    }
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('btn-sfx');
+      btn.textContent = sfxEnabled ? '🔊 声效' : '🔇 静音';
+      btn.classList.toggle('is-on', sfxEnabled);
+    }
+
+    /* ========= Slides Controller ========= */
+    const slides = [...document.querySelectorAll('.slide')];
+    const TOTAL = slides.length;
+    let cur = 0;
+
+    const dotsWrap = document.getElementById('dots');
+    const ovCards = document.getElementById('ov-cards');
+    slides.forEach((s, i) => {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' is-active' : '');
+      d.title = s.dataset.chapter || `Slide ${i + 1}`;
+      d.onclick = () => goTo(i);
+      dotsWrap.appendChild(d);
+
+      const ov = document.createElement('div');
+      ov.className = 'ov-item' + (i === 0 ? ' is-cur' : '');
+      ov.innerHTML = `<div class="mono" style="font-size:10px;color:var(--gold);margin-bottom:6px;">${s.dataset.chapter}</div><div style="font-size:13px;font-weight:700;line-height:1.4;">${(s.querySelector('h1,h2')?.innerText || '').replace(/\n/g,' ')}</div>`;
+      ov.onclick = () => { goTo(i); toggleGrid(false); };
+      ovCards.appendChild(ov);
+    });
+
+    const themeColors = {
+      gold:    [230, 184, 92],
+      crimson: [239, 68, 68],
+      emerald: [16, 185, 129],
+      cyan:    [56, 189, 248],
+    };
+    let targetRgb = themeColors.gold;
+    let curRgb = [...themeColors.gold];
+
+    function animateCounts(slide) {
+      slide.querySelectorAll('[data-count]').forEach((el) => {
+        const end = parseFloat(el.dataset.count);
+        const dec = parseInt(el.dataset.decimals || '0', 10);
+        const suf = el.dataset.suffix || '';
+        const t0 = performance.now(), dur = 920;
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (end * eased).toFixed(dec) + suf;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function goTo(idx) {
+      const nextIdx = Math.max(0, Math.min(TOTAL - 1, idx));
+      if (nextIdx === cur) return;
+      cur = nextIdx;
+      playSlideWhoosh();
+      updateUI();
+    }
+    function next() { goTo(cur + 1); }
+    function prev() { goTo(cur - 1); }
+
+    function updateUI() {
+      slides.forEach((s, i) => {
+        s.classList.toggle('is-active', i === cur);
+        s.classList.toggle('is-prev', i < cur);
+      });
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('is-active', i === cur));
+      document.querySelectorAll('.ov-item').forEach((o, i) => o.classList.toggle('is-cur', i === cur));
+      document.getElementById('slide-counter').textContent = `${String(cur + 1).padStart(2, '0')} / ${TOTAL}`;
+      document.getElementById('chapter-tag').textContent = slides[cur].dataset.chapter || '';
+      document.getElementById('progress-fill').style.width = `${((cur + 1) / TOTAL) * 100}%`;
+      document.getElementById('notes-text').textContent = slides[cur].dataset.notes || '';
+      targetRgb = themeColors[slides[cur].dataset.theme || 'gold'] || themeColors.gold;
+      animateCounts(slides[cur]);
+    }
+
+    function toggleNotes(force) {
+      const d = document.getElementById('notes-drawer');
+      const open = force !== undefined ? force : !d.classList.contains('is-open');
+      d.classList.toggle('is-open', open);
+      document.getElementById('btn-notes').classList.toggle('is-on', open);
+    }
+    function toggleGrid(force) {
+      const g = document.getElementById('overview-grid');
+      const open = force !== undefined ? force : !g.classList.contains('is-open');
+      g.classList.toggle('is-open', open);
+      document.getElementById('btn-grid').classList.toggle('is-on', open);
+    }
+    function toggleFull() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      const t = document.getElementById('toast');
+      t.textContent = `已复制：${txt}`;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* ========= Slide 4 Interactive Compare ========= */
+    const compareData = {
+      debate: [
+        { cls: 'card-red', tag: '🔥 多头这么说', title: '「这叫假动作露馅！」', body: '主力刚创了新高又瞬间砸回来，追高党被套在半山腰。按 2B 法则反着做，止损贴前高很省事。' },
+        { cls: 'card-green', tag: '🧊 空头立刻怼', title: '「别看到掉头就上头！」', body: '没看清位置和量能，万一是洗盘呢？不设硬止损照样被反向拉爆，赔率是靠纪律换来的。' },
+        { cls: 'card-gold', tag: '⚖️ 主席大白话', title: '「等它露馅，再动手。」', body: '普通人瞬间记住核心：不是看到突破就追，而是确认跌回前高下方、配合止损再做判断。' },
+      ],
+      trad: [
+        { cls: '', tag: '📖 词典定义', title: '「2B 法则（维克多）」', body: '在上升趋势中，价格创新高后未能持续，跌破前期高点形成潜在反转形态，需结合成交量验证……' },
+        { cls: '', tag: '📊 研报常见表述', title: '「警惕估值分位与波动率」', body: '当前 PE TTM 处于 80% 历史分位，年化波动率 31.6%，建议投资者注意仓位暴露与久期风险。' },
+        { cls: '', tag: '😵 小白真实感受', title: '「每个字都认识，连起来不懂」', body: '搜了 20 分钟还是不知道：对我手里亏了 5% 的这只票，明天到底该干嘛？' },
+      ],
+    };
+    function setCompareMode(mode) {
+      document.getElementById('tab-debate').classList.toggle('is-active', mode === 'debate');
+      document.getElementById('tab-trad').classList.toggle('is-active', mode === 'trad');
+      document.getElementById('compare-panel').innerHTML = compareData[mode].map((c) =>
+        `<div class="card-3d ${c.cls}" style="min-height:190px;display:flex;flex-direction:column;gap:10px;">
+          <span class="pill" style="width:fit-content;">${c.tag}</span>
+          <div style="font-size:19px;font-weight:900;color:#fff;">${c.title}</div>
+          <p style="font-size:13.8px;line-height:1.72;color:#cbd5e1;">${c.body}</p>
+        </div>`
+      ).join('');
+      playTone(mode === 'debate' ? 520 : 280, 0.09, 'sine', 0.035);
+    }
+    setCompareMode('debate');
+
+    /* ========= Slide 5 Interactive 2B Rule Mini-Debate ========= */
+    let timers2b = [];
+    function reset2BDebate() {
+      timers2b.forEach(clearTimeout); timers2b = [];
+      document.getElementById('d2b-1').classList.add('is-shown');
+      document.getElementById('d2b-1').classList.remove('is-focus');
+      document.getElementById('d2b-2').classList.remove('is-shown', 'is-focus');
+      document.getElementById('d2b-3').classList.remove('is-shown', 'is-focus');
+      document.getElementById('tug-2b-dot').style.left = '50%';
+      document.getElementById('tug-2b-label').textContent = '点击上方「敲槌演示」开吵';
+      document.getElementById('q-wrong').classList.remove('bad');
+      document.getElementById('q-right').classList.remove('ok');
+      document.getElementById('quiz-feedback').textContent = '';
+    }
+    function play2BDebate() {
+      reset2BDebate();
+      playGavel();
+      document.getElementById('d2b-1').classList.add('is-focus');
+      document.getElementById('tug-2b-dot').style.left = '26%';
+      document.getElementById('tug-2b-label').textContent = '正方进攻 · 假突破反做占优';
+      timers2b.push(setTimeout(() => {
+        playTone(340, 0.12, 'triangle', 0.05);
+        document.getElementById('d2b-1').classList.remove('is-focus');
+        document.getElementById('d2b-2').classList.add('is-shown', 'is-focus');
+        document.getElementById('tug-2b-dot').style.left = '72%';
+        document.getElementById('tug-2b-label').textContent = '反方拆台 · 警惕位置与量能盲区';
+      }, 1150));
+      timers2b.push(setTimeout(() => {
+        playGavel();
+        document.getElementById('d2b-2').classList.remove('is-focus');
+        document.getElementById('d2b-3').classList.add('is-shown', 'is-focus');
+        document.getElementById('tug-2b-dot').style.left = '50%';
+        document.getElementById('tug-2b-label').textContent = '主席落槌 · 等假动作露馅再动手！';
+      }, 2500));
+    }
+    function answerQuiz(ok) {
+      document.getElementById('q-wrong').classList.toggle('bad', !ok);
+      document.getElementById('q-right').classList.toggle('ok', ok);
+      const fb = document.getElementById('quiz-feedback');
+      if (ok) {
+        fb.style.color = '#6ee7b7';
+        fb.textContent = '✅ 回答正确！2B 的灵魂就是「等假突破跌回确认」，再带止损做判断。';
+        playTone(660, 0.16, 'sine', 0.045);
+      } else {
+        fb.style.color = '#fca5a5';
+        fb.textContent = '❌ 刚突破就追最容易接到假动作！再看一遍上方主席落槌 (¬_¬)';
+        playTone(190, 0.18, 'sawtooth', 0.035);
+      }
+    }
+
+    /* ========= Slide 6 Screenshot Switcher ========= */
+    function switchShot(which) {
+      const img = document.getElementById('shot-img');
+      const url = document.getElementById('shot-url');
+      document.getElementById('sw-hero').classList.toggle('is-active', which === 'hero');
+      document.getElementById('sw-arena').classList.toggle('is-active', which === 'arena');
+      if (which === 'hero') {
+        img.src = './assets/01_hero.jpg';
+        url.textContent = 'xiao44119-sketch.github.io/bianlun-agent/ · 首屏作战室';
+      } else {
+        img.src = './assets/07_debate_clash_risk.jpg';
+        url.textContent = '辩论对抗剧场 · 3D 角色徽章 + 浮空 VS 勋章';
+      }
+      playTone(460, 0.08, 'sine', 0.03);
+    }
+
+    /* ========= Slide 7 Veto Stamp Slam ========= */
+    function slamVeto() {
+      const stamp = document.getElementById('veto-stamp');
+      const stage = document.getElementById('veto-stage');
+      stamp.classList.remove('is-slammed');
+      stage.classList.remove('shake');
+      void stamp.offsetWidth;
+      playSlam();
+      stamp.classList.add('is-slammed');
+      stage.classList.add('shake');
+    }
+
+    /* ========= Keyboard & Touch Navigation ========= */
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') goTo(0);
+      else if (e.key === 'End') goTo(TOTAL - 1);
+      else if (e.key === 'g' || e.key === 'G') toggleGrid();
+      else if (e.key === 'n' || e.key === 'N') toggleNotes();
+      else if (e.key === 'f' || e.key === 'F') toggleFull();
+      else if (e.key === 'm' || e.key === 'M') toggleSfx();
+      else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+    });
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 60) dx < 0 ? next() : prev();
+    }, { passive: true });
+
+    /* ========= Mouse 3D Tilt & Specular Sheen ========= */
+    let mouseNx = 0, mouseNy = 0;
+    window.addEventListener('pointermove', (e) => {
+      mouseNx = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNy = (e.clientY / window.innerHeight) * 2 - 1;
+      const card = e.target.closest?.('.card-3d');
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }
+    }, { passive: true });
+
+    /* ========= Live 3D Perspective Grid & Volumetric Gold Particles ========= */
+    const canvas = document.getElementById('stage-canvas');
+    const cctx = canvas.getContext('2d');
+    let cw = 0, ch = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth; ch = window.innerHeight;
+      canvas.width = cw * dpr; canvas.height = ch * dpr;
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const motes = Array.from({ length: 64 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 1.9 + 0.5,
+      vy: Math.random() * 0.00025 + 0.00008,
+      vx: (Math.random() - 0.5) * 0.00012,
+      a: Math.random() * 0.55 + 0.15,
+    }));
+
+    let tick = 0;
+    function drawStage() {
+      tick += 0.008;
+      curRgb[0] += (targetRgb[0] - curRgb[0]) * 0.03;
+      curRgb[1] += (targetRgb[1] - curRgb[1]) * 0.03;
+      curRgb[2] += (targetRgb[2] - curRgb[2]) * 0.03;
+      const [R, G, B] = curRgb.map(Math.round);
+
+      cctx.clearRect(0, 0, cw, ch);
+
+      // Ambient spotlight cone
+      const gx = cw * (0.5 + mouseNx * 0.08);
+      const gy = ch * (0.18 + mouseNy * 0.05);
+      const grad = cctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(cw, ch) * 0.62);
+      grad.addColorStop(0, `rgba(${R},${G},${B},0.13)`);
+      grad.addColorStop(0.5, `rgba(${R},${G},${B},0.03)`);
+      grad.addColorStop(1, 'rgba(4,7,14,0)');
+      cctx.fillStyle = grad;
+      cctx.fillRect(0, 0, cw, ch);
+
+      // 3D perspective floor grid
+      const horizonY = ch * 0.64 + mouseNy * 16;
+      const vanishX = cw * 0.5 + mouseNx * 36;
+      cctx.strokeStyle = `rgba(${R},${G},${B},0.08)`;
+      cctx.lineWidth = 1;
+      cctx.beginPath();
+      for (let i = -10; i <= 10; i++) {
+        const bx = vanishX + i * (cw / 9);
+        cctx.moveTo(vanishX + i * 18, horizonY);
+        cctx.lineTo(bx, ch + 40);
+      }
+      const scroll = (tick * 0.9) % 1;
+      for (let j = 0; j < 10; j++) {
+        const p = Math.pow((j + scroll) / 10, 2.2);
+        const y = horizonY + p * (ch - horizonY + 40);
+        cctx.moveTo(0, y);
+        cctx.lineTo(cw, y);
+      }
+      cctx.stroke();
+
+      // Delicate orbital arc
+      cctx.strokeStyle = `rgba(${R},${G},${B},0.12)`;
+      cctx.lineWidth = 1.2;
+      cctx.beginPath();
+      cctx.ellipse(vanishX, ch * 0.48, cw * 0.42, ch * 0.24, Math.sin(tick * 0.25) * 0.06, 0, Math.PI * 2);
+      cctx.stroke();
+
+      // Floating gold dust motes
+      motes.forEach((m) => {
+        m.y -= m.vy; m.x += m.vx;
+        if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+        if (m.x < -0.02) m.x = 1.02;
+        if (m.x > 1.02) m.x = -0.02;
+        const px = m.x * cw + mouseNx * 14 * m.r;
+        const py = m.y * ch + mouseNy * 10 * m.r;
+        cctx.fillStyle = `rgba(${Math.min(255,R+24)},${Math.min(255,G+24)},${Math.min(255,B+24)},${m.a * (0.65 + 0.35 * Math.sin(tick * 2.5 + m.x * 9))})`;
+        cctx.beginPath();
+        cctx.arc(px, py, m.r, 0, Math.PI * 2);
+        cctx.fill();
+      });
+
+      requestAnimationFrame(drawStage);
+    }
+    updateUI();
+    drawStage();
+  </script>
+</body>
+</html>
